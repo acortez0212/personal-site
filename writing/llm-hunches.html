@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I asked LLMs to turn their hunches into math. The hunches won. | Alan Cortez</title>
+<meta name="description" content="Can language models write down their machine learning intuition as a small probabilistic program? Yes. Does it beat just asking them? Not yet.">
+<style>
+:root{color-scheme:light;--hs:"Segoe UI",Seravek,Ubuntu,Calibri,"Noto Sans","DejaVu Sans",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:#fff;color:#23272a;font:15px/1.6 var(--hs);overflow-x:clip}
+a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mw{--bg:#f3f4f1;--panel:#fff;--pline:#e1e4de;--ink:#23272a;--muted:#6a7177;--title:#13698c;--link:#00739a;--hover:#004c66;--rule:#3d9e2a;--soft:#a3cf8c;--line:#dfe3df;--label:#3a4247;--tint:#f2f8f9;
+  background:var(--bg);color:var(--ink);font:15px/1.62 var(--hs);min-height:100vh;padding-bottom:48px;color-scheme:light}
+.mw a{color:var(--link);text-decoration:none}
+.mw a:hover{color:var(--hover);text-decoration:underline;text-underline-offset:2px}
+.shell{max-width:1202px;margin:0 auto;padding-inline:16px;display:grid;grid-template-columns:clamp(160px,16vw,205px) minmax(0,955px);column-gap:10px;justify-content:center}
+.top{grid-column:2;grid-row:1;border-bottom:2px solid var(--rule);padding-top:16px}
+.mark{display:inline-block;font-size:17px;font-weight:600;letter-spacing:.005em;padding:4px 0 7px}
+.mw a.mark{color:var(--ink)}
+.mw a.mark:hover{color:var(--ink);text-decoration:none}
+.rail{grid-column:1;grid-row:2;padding:30px 14px 0 2px;font-size:14px;line-height:1.4}
+.rail ul{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 10px}
+.rail .sub{margin:7px 0 12px;padding:0}
+.rail .sub li{margin:0 0 7px;padding-left:12px;font-size:13.5px}
+.panel{grid-column:2;grid-row:2;background:var(--panel);border:1px solid var(--pline);border-top:0;padding:24px 30px 26px}
+.crumbs{font-size:13px;color:var(--muted);margin:0 0 6px}
+.mw .crumbs a{color:var(--muted)}
+.mw .crumbs a:hover{color:var(--hover)}
+.crumbs span{margin:0 5px}
+.mw h1{font:400 30px/1.2 var(--hs);color:var(--title);margin:0;padding-bottom:9px;border-bottom:2px solid var(--soft);letter-spacing:-.005em}
+.body{padding-top:16px}
+.mw p{margin:0 0 12px;max-width:52em}
+.lab{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--label)}
+.mw p.see{border-top:1px solid var(--line);padding-top:12px;margin-top:6px;max-width:none}
+.see .lab{margin-right:6px}
+.mw section{border-top:1px solid var(--line);padding:14px 0 6px;scroll-margin-top:12px}
+.mw h2.lab{margin:0 0 10px}
+.entry{margin:0 0 14px;scroll-margin-top:12px}
+.mw h3{font:600 15px/1.45 var(--hs);color:var(--ink);margin:0 0 2px}
+.mw .entry p{margin:0}
+.dim{color:var(--muted)}
+.foot{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px}
+@media(max-width:640px){
+.shell{display:block;padding:0}
+.top{padding:10px 16px 0}
+.mark{font-size:16px}
+.rail{padding:0 16px;border-bottom:1px solid var(--line)}
+.rail>ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.rail li{margin:0}
+.rail .sub{display:none}
+.rail a{display:inline-block;padding:11px 0}
+.panel{border:0;padding:16px 16px 20px}
+.mw h1{font-size:26px}
+.mw{padding-bottom:0}
+}
+
+.mw h1+.when{font-size:13px;color:var(--muted);margin:10px 0 0}
+.mw h2.sec{font:600 19px/1.35 var(--hs);color:var(--title);margin:26px 0 8px;scroll-margin-top:12px}
+.mw figure{margin:22px 0 24px;border:1px solid var(--pline);max-width:780px}
+.mw figcaption{padding:10px 16px;background:var(--tint);border-top:1px solid var(--pline);font-size:13.5px;line-height:1.5;color:var(--label)}
+.fig{--ask:#1b7fa8;--net:#3d9e2a;padding:16px}
+.figt{font-weight:600;margin:0 0 10px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--label);margin:0 0 14px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px}
+.ask{background:var(--ask)}.net{background:var(--net)}
+
+.flow{display:grid;grid-template-columns:minmax(0,1.1fr) 26px minmax(0,2.4fr) 26px minmax(0,1fr);align-items:center;font-size:13.5px;line-height:1.4;text-align:center}
+.box{border:1px solid var(--pline);border-radius:4px;padding:10px;background:#fff}
+.box small{display:block;color:var(--muted);font-size:12.5px}
+.box.a{border-color:var(--ask);border-top-width:3px}
+.box.n{border-color:var(--net);border-top-width:3px}
+.arr{color:var(--muted);font-size:17px}
+.routes{display:grid;gap:14px}
+.route{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center}
+.route .wide{grid-column:1/-1}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px}
+.plot{position:relative;padding-bottom:24px}
+.grid{position:absolute;inset:0 0 20px;pointer-events:none}
+.grid span{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.grid span.zero{background:#8b9398}
+.grid b{position:absolute;top:100%;left:0;transform:translateX(-50%);font:12px/20px var(--hs);color:var(--muted);white-space:nowrap}
+.grid span:last-child b{transform:translateX(-100%)}
+.row{position:relative;padding:0 0 12px}
+.name{font-size:13px;font-weight:600;line-height:1.5}
+.name span{background:#fff;padding-right:6px;position:relative}
+.bar{position:relative;height:16px;margin-top:2px}
+.bar i{position:absolute;top:0;bottom:0;left:37.5%;width:max(2px,calc(var(--v)*.625%));border-radius:0 4px 4px 0}
+.bar b{position:absolute;left:calc(37.5% + var(--v)*.625% + 6px);font:600 12.5px/16px var(--hs);background:#fff;padding:0 2px}
+.bar.neg i{left:auto;right:62.5%;border-radius:4px 0 0 4px}
+.bar.neg b{left:auto;right:calc(62.5% + var(--v)*.625% + 6px)}
+.bar em{position:absolute;left:calc(37.5% + 6px);font:italic 12.5px/16px var(--hs);color:var(--muted);background:#fff;padding:0 2px}
+
+.slope{display:block;width:100%;max-width:470px;margin:0 auto;height:auto}
+.slope text{font:13px var(--hs);fill:var(--label)}
+.slope .v{font-weight:600;fill:var(--ink)}
+
+.mw article ul{margin:0 0 12px;padding-left:20px;max-width:52em}
+.mw article li{margin:0 0 8px}
+details{font-size:13.5px;margin:0 0 18px;max-width:780px}
+summary{cursor:pointer;color:var(--link)}
+summary:focus-visible{outline:2px solid #1b8fb5;outline-offset:2px}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--label)}tbody th{font-weight:400}
+@media(max-width:640px){
+.pair{grid-template-columns:1fr}
+.flow{grid-template-columns:1fr;gap:6px}
+.flow>.arr{transform:rotate(90deg);justify-self:center}
+}
+</style>
+</head>
+<body>
+<div class="mw">
+  <div class="shell">
+    <header class="top" id="l-top"><a class="mark" href="../index.html">Alan Cortez</a></header>
+    <nav class="rail" aria-label="Topics">
+      <ul>
+        <li><a href="../index.html#l-about">About</a></li>
+        <li><a href="../index.html#l-research">Research &amp; projects</a></li>
+        <li><a href="../index.html#l-writing">Writing</a>
+          <ul class="sub">
+            <li><a href="#l-top" aria-current="page">LLM hunches vs. math</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <main class="panel">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../index.html#l-writing">Writing</a></nav>
+      <h1>I asked LLMs to turn their hunches into math. The hunches won.</h1>
+      <p class="when">December 2026</p>
+      <article class="body">
+        <p>Show a language model a training script and a proposed change, and it will tell you whether the change is likely to help. It’s often pretty good at this. But the reasoning is buried in a pile of text, so when it’s wrong, good luck finding out why.</p>
+        <p>There’s an appealing fix, which Tyler Brooke-Wilson and Josh Tenenbaum call <em>Model Synthesis Architectures</em>: have the model write its beliefs down as a small probabilistic program, then update that program as evidence comes in. Now every assumption is something you can read, check and argue with.</p>
+        <p>I wanted to know if the forecasts survive the translation. Mostly, they don’t.</p>
+
+        <h2 class="sec">The setup</h2>
+        <p>I took 48 proposed ML experiments from two Kaggle problems: identifying horror authors from their sentences, and plant species from their leaves. Each one had already been run, so there was a real answer to the question “did this improve the score?” Four models had to guess that answer without seeing it.</p>
+        <p>Each model forecast in two ways. In one, I just asked for a probability. In the other, it wrote a small Bayesian network (a few variables plus tables of probabilities), sorted each proposal into that network’s categories, and let exact arithmetic produce the number.</p>
+        <figure>
+          <div class="fig flow">
+            <div class="box">A proposed change<small>plus the current training script</small></div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="routes">
+              <div class="route"><div class="box a wide"><b>Just ask</b><small>the model reads it all and names a number</small></div></div>
+              <div class="route"><div class="box n"><b>Sort it</b><small>into a few categories</small></div><div class="arr" aria-hidden="true">→</div><div class="box n"><b>Run the network</b><small>the model wrote earlier</small></div></div>
+            </div>
+            <div class="arr" aria-hidden="true">→</div>
+            <div class="box">Chance it helps<small>0 to 100%</small></div>
+          </div>
+          <figcaption>Same model and same proposal, two routes to a forecast.</figcaption>
+        </figure>
+        <p>In round one, I chose the network’s variables: how plausible the idea was, and how risky it was to execute. In round two, the models invented their own variables, watched four experiments play out, and revised their networks after each one. The “just ask” side saw the same four results.</p>
+
+        <h2 class="sec">Just asking won every time</h2>
+        <figure>
+          <div class="fig">
+            <div class="key"><span><i class="ask"></i>Just ask</span><span><i class="net"></i>The model’s own network</span></div>
+            <div class="pair">
+          <div>
+            <p class="figt">Round 1: variables I picked</p>
+            <div class="plot"><div class="grid" aria-hidden="true"><span style="left:6.25%"><b>−50%</b></span><span class=zero style="left:37.5%"><b>0%</b></span><span style="left:68.75%"><b>50%</b></span><span style="left:100.0%"><b>100%</b></span></div>
+              <div class="row"><div class="name"><span>Gemini 4 Neon*</span></div><div class="bar" style="--v:73"><i class="ask"></i><b>+73%</b></div><div class="bar" style="--v:38"><i class="net"></i><b>+38%</b></div></div>
+              <div class="row"><div class="name"><span>GPT-6.2 Sol</span></div><div class="bar" style="--v:54"><i class="ask"></i><b>+54%</b></div><div class="bar" style="--v:13"><i class="net"></i><b>+13%</b></div></div>
+              <div class="row"><div class="name"><span>Claude Opus 5.5</span></div><div class="bar" style="--v:38"><i class="ask"></i><b>+38%</b></div><div class="bar" style="--v:17"><i class="net"></i><b>+17%</b></div></div>
+              <div class="row"><div class="name"><span>GLM-5.3</span></div><div class="bar" style="--v:11"><i class="ask"></i><b>+11%</b></div><div class="bar" style="--v:4"><i class="net"></i><b>+4%</b></div></div>
+            </div>
+          </div>
+          <div>
+            <p class="figt">Round 2: variables they picked</p>
+            <div class="plot"><div class="grid" aria-hidden="true"><span style="left:6.25%"><b>−50%</b></span><span class=zero style="left:37.5%"><b>0%</b></span><span style="left:68.75%"><b>50%</b></span><span style="left:100.0%"><b>100%</b></span></div>
+              <div class="row"><div class="name"><span>Gemini 4 Neon</span></div><div class="bar" style="--v:53"><i class="ask"></i><b>+53%</b></div><div class="bar" style="--v:19"><i class="net"></i><b>+19%</b></div></div>
+              <div class="row"><div class="name"><span>GPT-6.2 Sol</span></div><div class="bar" style="--v:30"><i class="ask"></i><b>+30%</b></div><div class="bar" style="--v:0.3"><i class="net"></i><b>+0.3%</b></div></div>
+              <div class="row"><div class="name"><span>Claude Opus 5.5</span></div><div class="bar" style="--v:43"><i class="ask"></i><b>+43%</b></div><div class="bar neg" style="--v:38"><i class="net"></i><b>−38%</b></div></div>
+              <div class="row"><div class="name"><span>GLM-5.3</span></div><div class="bar" style="--v:16"><i class="ask"></i><b>+16%</b></div><div class="bar"><em>couldn’t build a valid one</em></div></div>
+            </div>
+          </div>
+            </div>
+          </div>
+          <figcaption>Forecasting skill (Brier skill score). 100% is a perfect forecast; 0% is no better than always guessing the average success rate. Round 1 covers 24 experiments, round 2 covers 16.<br>*Gemini is scored on 19 of 24 in round 1. Five of its calls failed, and they included some of the hardest cases, so its bars there are flattering.</figcaption>
+        </figure>
+        <details>
+          <summary>Raw Brier scores (lower is better)</summary>
+          <div class="tw"><table>
+            <thead><tr><th scope="col">Model</th><th scope="col">Round 1, ask</th><th scope="col">Round 1, network</th><th scope="col">Round 2, ask</th><th scope="col">Round 2, network</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Gemini 4 Neon</th><td>0.0646</td><td>0.1505</td><td>0.1002</td><td>0.1742</td></tr>
+              <tr><th scope="row">GPT-6.2 Sol</th><td>0.1120</td><td>0.2124</td><td>0.1506</td><td>0.2143</td></tr>
+              <tr><th scope="row">Claude Opus 5.5</th><td>0.1501</td><td>0.2019</td><td>0.1227</td><td>0.2959</td></tr>
+              <tr><th scope="row">GLM-5.3</th><td>0.2173</td><td>0.2324</td><td>0.1812</td><td>failed</td></tr>
+            </tbody>
+          </table></div>
+        </details>
+        <p>The networks weren’t junk. With no hint about how often experiments succeed, all four models wrote round-one networks that implied a rate of 37 to 39%. The real rate was 42%. In round two, Gemini and Opus even added new hidden variables on their own after results that surprised them.</p>
+        <p>They still lost, in every matchup where the model managed to build a working network.</p>
+
+        <h2 class="sec">What got lost</h2>
+        <p>The round-two logs have a perfect example. One of the four experiments swapped in a method called shrinkage LDA, and the score got much worse. Later, another proposal suggested nearly the same swap. Here’s what Gemini made of it:</p>
+        <figure>
+          <div class="fig">
+            <p class="figt">“Will this LDA swap help?” (It didn’t.)</p>
+            <svg class="slope" viewBox="42 24 380 224" role="img" aria-label="Gemini’s forecast for the repeat idea. Just asking: 62 percent before seeing results, 6 percent after. Its network: 51 percent before, 50 percent after.">
+            <g stroke="#dfe3df"><path d="M100 30V218M300 30V218"/></g>
+            <g fill="none" stroke-width="2" stroke-linecap="round"><path stroke="#1b7fa8" d="M100 48.8L300 194.4"/><path stroke="#3d9e2a" d="M100 76.9L300 79.0"/></g>
+            <g stroke="#fff" stroke-width="2"><g fill="#1b7fa8"><circle cx="100" cy="48.8" r="6"/><circle cx="300" cy="194.4" r="6"/></g><g fill="#3d9e2a"><circle cx="100" cy="76.9" r="6"/><circle cx="300" cy="79.0" r="6"/></g></g>
+            <g class="v" text-anchor="end"><text class="v" x="86" y="52.8">62%</text><text class="v" x="86" y="81.9">51%</text></g>
+            <text x="314" y="198.4"><tspan class="v">6%</tspan> just asking</text><text x="314" y="83.0"><tspan class="v">50%</tspan> its network</text>
+            <text x="100" y="240" text-anchor="middle">Before any results</text><text x="300" y="240" text-anchor="middle">After four results</text>
+          </svg>
+          </div>
+          <figcaption>Gemini’s forecast for the repeat idea, before and after it saw four results, including the first LDA failure.</figcaption>
+        </figure>
+        <p>Asked directly, Gemini remembered the failure and dropped its forecast to 6%. Its network barely moved. By then “LDA” had been filed under “model switch,” so the one fact that mattered never reached the math.</p>
+        <p>The same squeeze showed up elsewhere:</p>
+        <ul>
+          <li><b>No sense of direction.</b> Opus’s network tracked what <em>kind</em> of change was proposed, but not whether it pushed the right way. After a couple of good calibration tweaks, it got excited about bad ones too. It ended up giving failures a higher average chance (46%) than real improvements (37%).</li>
+          <li><b>No way to say “obviously not.”</b> One proposal put gradient-boosted trees on a tiny dataset with 99 classes. GPT said 1% when asked. Its network said 53%.</li>
+          <li><b>Categories that did nothing.</b> In round one, my “execution risk” variable came back “low” 84 times out of 96. That one’s on me.</li>
+        </ul>
+
+        <h2 class="sec">So, is it a bad idea?</h2>
+        <p>I don’t think so. I could only find these failures <em>because</em> the networks were explicit. I could point to the exact bucket that swallowed the LDA result, which you can’t do with a hunch.</p>
+        <p>What I’d drop is the format. A handful of categories and hand-edited probability tables is too small a container for what these models already know. I’d try continuous models that update automatically, variables that track direction, and room to add something like “we tried this and it flopped.”</p>
+        <p>The usual caution applies: this is 48 experiments, two Kaggle problems and one run per forecast. Many of the proposals were also written to make things worse on purpose, which helps whichever side is good at spotting obvious losers. Treat it as a diagnosis, not a final verdict.</p>
+        <p class="see"><span class="lab">See also:</span><a href="https://github.com/acortez0212/ai-rd-experiment-selection">Code and logs</a>, <a href="https://github.com/autolab-ai/EV-estimation">the EV-estimation dataset</a>, <a href="https://arxiv.org/abs/2507.12547">Wong et al. on model synthesis</a></p>
+      </article>
+      <footer class="foot"><span>© 2026 Alan Cortez</span><span>Last updated December 2026</span></footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>
