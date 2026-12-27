@@ -61,6 +61,17 @@ a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2p
 
 .mw h1+.when{font-size:13px;color:var(--muted);margin:10px 0 0}
 .mw h2.sec{font:600 19px/1.35 var(--hs);color:var(--title);margin:26px 0 8px}
+.mw figure{margin:20px 0 22px;border:1px solid var(--pline);max-width:780px}
+.fig{padding:16px}
+.dia{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
+.dia text{font:14px var(--hs);fill:var(--label)}
+.dia .v{font-weight:600;fill:var(--ink)}
+.dia .s{font-size:13px;fill:var(--muted)}
+.dia .p{animation:pulse 3.6s var(--d) ease-in-out infinite}
+@keyframes pulse{0%,30%,100%{opacity:1}12%{opacity:.35}}
+.dia .run{offset-path:path("M356 86V112Q356 128 340 128H80Q64 128 64 112V92");animation:run 3.6s ease-in-out infinite}
+@keyframes run{0%{offset-distance:0;opacity:0}15%,85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.dia .run{display:none}}
 </style>
 </head>
 <body>
@@ -88,17 +99,50 @@ a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2p
 
         <h2 class="sec">Fast and slow</h2>
         <p>Kautz distinguishes system 1 reasoning as the neural approach, analogous to the “fast” reasoning from <em>Thinking, Fast and Slow</em> by Daniel Kahneman where quick inferences are drawn. System 2 reasoning is the symbolic approach that is called upon by system 1 for more complex reasoning tasks that require mental work. He emphasizes the necessity of this combined approach.</p>
+        <figure>
+          <div class="fig">
+          <svg class="dia" viewBox="0 0 420 225" role="img" aria-label="A neural network, system 1, with a symbolic search tree, system 2, embedded inside it. The network calls the tree and gets an answer back.">
+            <rect x="8" y="8" width="404" height="209" rx="10" fill="#f2f8f9" stroke="#1b7fa8"/>
+            <text x="24" y="34"><tspan class="v">System 1</tspan> neural, fast</text>
+            <path d="M45 85L100 68M45 85L100 109M45 85L100 151M45 85L100 192M45 130L100 68M45 130L100 109M45 130L100 151M45 130L100 192M45 175L100 68M45 175L100 109M45 175L100 151M45 175L100 192M100 68L155 85M100 68L155 130M100 68L155 175M100 109L155 85M100 109L155 130M100 109L155 175M100 151L155 85M100 151L155 130M100 151L155 175M100 192L155 85M100 192L155 130M100 192L155 175" stroke="#1b7fa8" stroke-opacity=".3"/><g fill="#1b7fa8"><circle class="p" style="--d:0.0s" cx="45" cy="85" r="6.5"/><circle class="p" style="--d:0.0s" cx="45" cy="130" r="6.5"/><circle class="p" style="--d:0.0s" cx="45" cy="175" r="6.5"/><circle class="p" style="--d:0.35s" cx="100" cy="68" r="6.5"/><circle class="p" style="--d:0.35s" cx="100" cy="109" r="6.5"/><circle class="p" style="--d:0.35s" cx="100" cy="151" r="6.5"/><circle class="p" style="--d:0.35s" cx="100" cy="192" r="6.5"/><circle class="p" style="--d:0.7s" cx="155" cy="85" r="6.5"/><circle class="p" style="--d:0.7s" cx="155" cy="130" r="6.5"/><circle class="p" style="--d:0.7s" cx="155" cy="175" r="6.5"/></g>
+            <rect x="240" y="48" width="156" height="150" rx="8" fill="#fff" stroke="#3d9e2a"/>
+            <text x="318" y="72" text-anchor="middle"><tspan class="v">System 2</tspan> symbolic</text>
+            <path d="M320 95L290 130M320 95L350 130M290 130L272 168M290 130L305 168M350 130L335 168M350 130L368 168" stroke="#3d9e2a" stroke-opacity=".5"/><g fill="#3d9e2a"><rect class="p" style="--d:1.20s" x="314.5" y="89.5" width="11" height="11" rx="2"/><rect class="p" style="--d:1.32s" x="284.5" y="124.5" width="11" height="11" rx="2"/><rect class="p" style="--d:1.44s" x="344.5" y="124.5" width="11" height="11" rx="2"/><rect class="p" style="--d:1.56s" x="266.5" y="162.5" width="11" height="11" rx="2"/><rect class="p" style="--d:1.68s" x="299.5" y="162.5" width="11" height="11" rx="2"/><rect class="p" style="--d:1.80s" x="329.5" y="162.5" width="11" height="11" rx="2"/><rect class="p" style="--d:1.92s" x="362.5" y="162.5" width="11" height="11" rx="2"/></g>
+            <g fill="none" stroke="#6a7177" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M174 118H230M224 113l6 5l-6 5"/><path d="M230 144H174M180 139l-6 5l6 5"/></g>
+            <text class="s" x="202" y="109" text-anchor="middle">call</text><text class="s" x="202" y="163" text-anchor="middle">answer</text>
+          </svg>
+          </div>
+        </figure>
         <p>Earlier on though, he presents a “remarkable example” where a transformer was trained on producing simplified mathematical expressions (which are inherently symbolic), without any symbolic reasoning nor deriving any steps. Kautz glances over this example without necessarily addressing the question above.</p>
-        <p>It also matters what the goal is. Kautz explicitly mentions that not being able to understand neural systems internally is “not a problem if our ultimate goal is not to understand human intelligence but to create AI systems that can solve the countless problems in science, engineering, and commerce that are beyond human abilities”. I will make the assumption that he is aiming to not create a model of human intelligence but to create AI systems to solve problems.</p>
+        <p>It also matters what the goal is. Kautz explicitly mentions that his architecture does not model how the brain actually works, and that this is “not a problem if our ultimate goal is not to understand human intelligence but to create AI systems that can solve the countless problems in science, engineering, and commerce that are beyond human abilities”. He is aiming to not create a model of human intelligence but to create AI systems to solve problems.</p>
 
         <h2 class="sec">Reasoning at one pace</h2>
         <p>The mention of the transformer almost foreshadows the current paradigm we see at the frontier. We have seen the rise of reasoning models that have a ‘Chain-of-Thought’ (CoT) in natural language, which acts as a scratch pad that helps them reason through the answer to what a user is asking before coming up with a response.</p>
         <p>For these models there is not a clear divide of system 1 ‘fast’ and system 2 ‘slow’ reasoning. A more complex problem could get a longer reasoning time from the model, and thus more computation to produce a better answer, while still reasoning at the same ‘pace’. I believe this distinction is not necessary for AI systems, even though it appears to be inspired by human cognition much like how neural networks are inspired by neurons in the brain.</p>
+        <figure>
+          <div class="fig">
+          <svg class="dia" viewBox="0 0 420 180" role="img" aria-label="Two chains of thought with evenly spaced steps. The easy problem takes 4 steps and the harder problem takes 15 steps at the same pace.">
+            <text class="v" x="16" y="24">Easy problem</text><path d="M24 48H120" stroke="#1b7fa8" stroke-opacity=".3" stroke-width="2"/><g fill="#1b7fa8"><circle class="p" style="--d:0.0s" cx="24" cy="48" r="6.5"/><circle class="p" style="--d:0.2s" cx="48" cy="48" r="6.5"/><circle class="p" style="--d:0.4s" cx="72" cy="48" r="6.5"/><circle class="p" style="--d:0.6s" cx="96" cy="48" r="6.5"/></g><rect x="112" y="40" width="16" height="16" rx="3" fill="#3d9e2a"/><text class="s" x="120" y="76" text-anchor="middle">answer</text>
+            <text class="v" x="16" y="112">Harder problem</text><path d="M24 136H384" stroke="#1b7fa8" stroke-opacity=".3" stroke-width="2"/><g fill="#1b7fa8"><circle class="p" style="--d:0.0s" cx="24" cy="136" r="6.5"/><circle class="p" style="--d:0.2s" cx="48" cy="136" r="6.5"/><circle class="p" style="--d:0.4s" cx="72" cy="136" r="6.5"/><circle class="p" style="--d:0.6s" cx="96" cy="136" r="6.5"/><circle class="p" style="--d:0.8s" cx="120" cy="136" r="6.5"/><circle class="p" style="--d:1.0s" cx="144" cy="136" r="6.5"/><circle class="p" style="--d:1.2s" cx="168" cy="136" r="6.5"/><circle class="p" style="--d:1.4s" cx="192" cy="136" r="6.5"/><circle class="p" style="--d:1.6s" cx="216" cy="136" r="6.5"/><circle class="p" style="--d:1.8s" cx="240" cy="136" r="6.5"/><circle class="p" style="--d:2.0s" cx="264" cy="136" r="6.5"/><circle class="p" style="--d:2.2s" cx="288" cy="136" r="6.5"/><circle class="p" style="--d:2.4s" cx="312" cy="136" r="6.5"/><circle class="p" style="--d:2.6s" cx="336" cy="136" r="6.5"/><circle class="p" style="--d:2.8s" cx="360" cy="136" r="6.5"/></g><rect x="376" y="128" width="16" height="16" rx="3" fill="#3d9e2a"/><text class="s" x="384" y="164" text-anchor="middle">answer</text>
+          </svg>
+          </div>
+        </figure>
         <p>If we inspect the reasoning traces themselves, they follow an imitation of how a human speaker would out loud try and work through a problem, correcting itself through the process and ‘thinking’ of what the next steps could be. Notably, none of it contains any more complex symbolic reasoner. All of it is done through verbalizing natural language, and potentially using symbols when required, such as when doing a math problem like humans do. Here essentially system 1 and system 2 thinking have been collapsed into the same sort of computation.</p>
 
         <h2 class="sec">The exception with math</h2>
-        <p>The exception with math here though is interesting because it still may on some level require symbols to verify its outputs, as we have seen recently with AI proving and disproving theorems. Often it relies on Lean, where the model generates a hypothesis in natural language and then converts it into symbolic math in the Lean language. There is then a checker that tells it whether what it defined holds up and can be proven symbolically.</p>
-        <p>Thus, at least pertaining to mathematics, there still exists some sort of symbolic system that acts as feedback for the model, letting it further refine its own reasoning.</p>
+        <p>The exception with math here though is interesting because it still may on some level require symbols to verify its outputs, as we have seen recently with AI proving and disproving theorems. Usually this has relied on Lean, where the model generates a hypothesis in natural language and then converts it into symbolic math in the Lean language. There is then a checker that tells it whether what it defined holds up and can be proven symbolically.</p>
+        <figure>
+          <div class="fig">
+          <svg class="dia" viewBox="0 0 420 165" role="img" aria-label="A loop. The model has an idea in natural language, writes it in Lean, and a checker tests it and sends feedback to the model.">
+            <rect x="8" y="22" width="112" height="58" rx="6" fill="#fff" stroke="#1b7fa8"/><path d="M14 22h100" stroke="#1b7fa8" stroke-width="3"/><text class="v" x="64" y="48" text-anchor="middle">Idea</text><text class="s" x="64" y="67" text-anchor="middle">natural language</text><rect x="154" y="22" width="112" height="58" rx="6" fill="#fff" stroke="#3d9e2a"/><path d="M160 22h100" stroke="#3d9e2a" stroke-width="3"/><text class="v" x="210" y="48" text-anchor="middle">Lean</text><text class="s" x="210" y="67" text-anchor="middle">symbolic math</text><rect x="300" y="22" width="112" height="58" rx="6" fill="#fff" stroke="#3d9e2a"/><path d="M306 22h100" stroke="#3d9e2a" stroke-width="3"/><text class="v" x="356" y="48" text-anchor="middle">Checker</text><text class="s" x="356" y="67" text-anchor="middle">does it hold up?</text>
+            <g fill="none" stroke="#6a7177" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M125 51H149M143 46l6 5l-6 5M271 51H295M289 46l6 5l-6 5"/><path d="M356 86V112Q356 128 340 128H80Q64 128 64 112V88M59 94l5-6l5 6"/></g>
+            <circle class="run" r="5" fill="#3d9e2a"/>
+            <text class="s" x="210" y="149" text-anchor="middle">feedback</text>
+          </svg>
+          </div>
+        </figure>
+        <p>Thus, at least where Lean is used, there still exists some sort of symbolic system that acts as feedback for the model, letting it further refine its own reasoning.</p>
+        <p>Times are changing though. More of this is now done in just natural language, such as when <a href="https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/">Gemini reached the gold-medal standard</a> at the 2025 International Mathematical Olympiad without converting anything into Lean.</p>
 
         <h2 class="sec">Necessary or just useful?</h2>
         <p>As with the Lean example, I am not saying here that symbolic systems are totally useless, but rather that they remain important for verifying correctness on hard problems. Yet, I do not believe they are required to perform the reasoning itself. Modern CoT models suggest that we can have complex reasoning through just neural computation and not a separate engine or system.</p>
