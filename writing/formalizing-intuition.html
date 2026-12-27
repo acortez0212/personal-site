@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>I asked LLMs to turn their hunches into math. The hunches won. | Alan Cortez</title>
-<meta name="description" content="Can language models write down their machine learning intuition as a small probabilistic program? Yes. Does it beat just asking them? Not yet.">
+<title>Can Language Models Formalize Their Own Intuition? | Alan Cortez</title>
+<meta name="description" content="Whether language models can write their machine learning intuition down as a small probabilistic program and still forecast as well as when they are asked directly.">
 <style>
 :root{color-scheme:light;--hs:"Segoe UI",Seravek,Ubuntu,Calibri,"Noto Sans","DejaVu Sans",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -60,7 +60,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2p
 }
 
 .mw h1+.when{font-size:13px;color:var(--muted);margin:10px 0 0}
-.mw h2.sec{font:600 19px/1.35 var(--hs);color:var(--title);margin:26px 0 8px;scroll-margin-top:12px}
 .mw figure{margin:22px 0 24px;border:1px solid var(--pline);max-width:780px}
 .mw figcaption{padding:10px 16px;background:var(--tint);border-top:1px solid var(--pline);font-size:13.5px;line-height:1.5;color:var(--label)}
 .fig{--ask:#1b7fa8;--net:#3d9e2a;padding:16px}
@@ -100,8 +99,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2p
 .slope text{font:13px var(--hs);fill:var(--label)}
 .slope .v{font-weight:600;fill:var(--ink)}
 
-.mw article ul{margin:0 0 12px;padding-left:20px;max-width:52em}
-.mw article li{margin:0 0 8px}
 details{font-size:13.5px;margin:0 0 18px;max-width:780px}
 summary{cursor:pointer;color:var(--link)}
 summary:focus-visible{outline:2px solid #1b8fb5;outline-offset:2px}
@@ -127,45 +124,38 @@ thead th{color:var(--label)}tbody th{font-weight:400}
         <li><a href="../index.html#l-research">Research &amp; projects</a></li>
         <li><a href="../index.html#l-writing">Writing</a>
           <ul class="sub">
-            <li><a href="#l-top" aria-current="page">LLM hunches vs. math</a></li>
+            <li><a href="#l-top" aria-current="page">Formalizing intuition</a></li>
           </ul>
         </li>
       </ul>
     </nav>
     <main class="panel">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../index.html#l-writing">Writing</a></nav>
-      <h1>I asked LLMs to turn their hunches into math. The hunches won.</h1>
+      <h1>Can Language Models Formalize Their Own Intuition?</h1>
       <p class="when">December 2026</p>
       <article class="body">
-        <p>Show a language model a training script and a proposed change, and it will tell you whether the change is likely to help. It’s often pretty good at this. But the reasoning is buried in a pile of text, so when it’s wrong, good luck finding out why.</p>
-        <p>There’s an appealing fix, which Tyler Brooke-Wilson and Josh Tenenbaum call <em>Model Synthesis Architectures</em>: have the model write its beliefs down as a small probabilistic program, then update that program as evidence comes in. Now every assumption is something you can read, check and argue with.</p>
-        <p>I wanted to know if the forecasts survive the translation. Mostly, they don’t.</p>
-
-        <h2 class="sec">The setup</h2>
-        <p>I took 48 proposed ML experiments from two Kaggle problems: identifying horror authors from their sentences, and plant species from their leaves. Each one had already been run, so there was a real answer to the question “did this improve the score?” Four models had to guess that answer without seeing it.</p>
-        <p>Each model forecast in two ways. In one, I just asked for a probability. In the other, it wrote a small Bayesian network (a few variables plus tables of probabilities), sorted each proposal into that network’s categories, and let exact arithmetic produce the number.</p>
+        <p>Brooke-Wilson and Tenenbaum’s Model Synthesis Architectures propose that a language model should reason by writing a small probabilistic program of the problem it is trying to solve, and then revising that program as new evidence comes in. The appeal here is transparency. If a model is simply asked for an answer then its assumptions are buried somewhere in a pile of text, yet with a program every assumption is laid out where it can be read and checked. So far the idea has mostly been tested against human judgments on stylized scenarios. Predicting whether a machine learning experiment will work is a harder test, since an experiment either improved the score or it did not. It raises the question of whether a model can take the intuition it already has about machine learning, write it down as a program, and still forecast as well as it did before. I will argue that it cannot yet, and that the reason for this is not that the models write bad programs but rather that the programs are too small to hold what the models already know.</p>
+        <p>The experiments come from EV-Estimation, a public dataset of proposed changes to training scripts for Kaggle problems. Two of the problems were used, one identifying horror authors from their sentences and the other identifying plant species from their leaves, with 24 unseen proposals from each. Four models (Gemini 4 Neon, GPT-6.2 Sol, Claude Opus 5.5, and GLM-5.3) were given only the task, the proposal, and the current training script, and had to give the probability that the change would improve the score. Each model did this in two ways. In the first, it was asked for the probability directly. In the second, it wrote a Bayesian network, which is a small set of variables with tables of probabilities connecting them, then sorted the proposal into the categories of that network and let the network compute the probability. Both the model and the proposal stay the same, thus a consistent gap between the two points to the translation into the network itself. The first round fixed two variables ahead of time, how plausible the idea is and how risky it is to execute, and each model wrote its network around them. The second round instead had the models come up with their own variables after reading the training script, then see the results of four experiments one at a time and revise their networks after each of them. The direct forecasts were given the exact same four results, so neither side had more evidence than the other. The forecasts are scored by how much they improve over always guessing the average success rate, where 100% is a perfect forecast, 0% is no better than that guess, and anything negative is worse than it.</p>
         <figure>
           <div class="fig flow">
             <div class="box">A proposed change<small>plus the current training script</small></div>
             <div class="arr" aria-hidden="true">→</div>
             <div class="routes">
-              <div class="route"><div class="box a wide"><b>Just ask</b><small>the model reads it all and names a number</small></div></div>
+              <div class="route"><div class="box a wide"><b>Ask directly</b><small>the model reads it all and names a number</small></div></div>
               <div class="route"><div class="box n"><b>Sort it</b><small>into a few categories</small></div><div class="arr" aria-hidden="true">→</div><div class="box n"><b>Run the network</b><small>the model wrote earlier</small></div></div>
             </div>
             <div class="arr" aria-hidden="true">→</div>
             <div class="box">Chance it helps<small>0 to 100%</small></div>
           </div>
-          <figcaption>Same model and same proposal, two routes to a forecast.</figcaption>
+          <figcaption>The two ways each model made a forecast, with the model and the proposal held the same.</figcaption>
         </figure>
-        <p>In round one, I chose the network’s variables: how plausible the idea was, and how risky it was to execute. In round two, the models invented their own variables, watched four experiments play out, and revised their networks after each one. The “just ask” side saw the same four results.</p>
-
-        <h2 class="sec">Just asking won every time</h2>
+        <p>Asking directly beat the network on every model that was able to build one, across both rounds. The networks themselves were not useless though. None of the models were told how often these experiments succeed, yet in the first round all four wrote networks that implied a success rate between 37% and 39%, when the true rate was 42%. In the second round Gemini and Opus even added a new hidden variable on their own after seeing a result that did not fit. One could argue that the first round was unfair to the networks as the variables were picked for them, and this is partly true. The execution risk variable came back as “low” in 84 out of 96 ratings, meaning that it did almost nothing. However, letting the models pick their own variables did not close the gap. Even though the variables Gemini came up with were far more balanced, its network still trailed its own direct forecast by more than 30 points. Opus’s network did worse than guessing the average, and GLM-5.3 could not write a valid network at all.</p>
         <figure>
           <div class="fig">
-            <div class="key"><span><i class="ask"></i>Just ask</span><span><i class="net"></i>The model’s own network</span></div>
+            <div class="key"><span><i class="ask"></i>Asked directly</span><span><i class="net"></i>The model’s own network</span></div>
             <div class="pair">
           <div>
-            <p class="figt">Round 1: variables I picked</p>
+            <p class="figt">Round 1: variables picked for them</p>
             <div class="plot"><div class="grid" aria-hidden="true"><span style="left:6.25%"><b>−50%</b></span><span class=zero style="left:37.5%"><b>0%</b></span><span style="left:68.75%"><b>50%</b></span><span style="left:100.0%"><b>100%</b></span></div>
               <div class="row"><div class="name"><span>Gemini 4 Neon*</span></div><div class="bar" style="--v:73"><i class="ask"></i><b>+73%</b></div><div class="bar" style="--v:38"><i class="net"></i><b>+38%</b></div></div>
               <div class="row"><div class="name"><span>GPT-6.2 Sol</span></div><div class="bar" style="--v:54"><i class="ask"></i><b>+54%</b></div><div class="bar" style="--v:13"><i class="net"></i><b>+13%</b></div></div>
@@ -179,17 +169,17 @@ thead th{color:var(--label)}tbody th{font-weight:400}
               <div class="row"><div class="name"><span>Gemini 4 Neon</span></div><div class="bar" style="--v:53"><i class="ask"></i><b>+53%</b></div><div class="bar" style="--v:19"><i class="net"></i><b>+19%</b></div></div>
               <div class="row"><div class="name"><span>GPT-6.2 Sol</span></div><div class="bar" style="--v:30"><i class="ask"></i><b>+30%</b></div><div class="bar" style="--v:0.3"><i class="net"></i><b>+0.3%</b></div></div>
               <div class="row"><div class="name"><span>Claude Opus 5.5</span></div><div class="bar" style="--v:43"><i class="ask"></i><b>+43%</b></div><div class="bar neg" style="--v:38"><i class="net"></i><b>−38%</b></div></div>
-              <div class="row"><div class="name"><span>GLM-5.3</span></div><div class="bar" style="--v:16"><i class="ask"></i><b>+16%</b></div><div class="bar"><em>couldn’t build a valid one</em></div></div>
+              <div class="row"><div class="name"><span>GLM-5.3</span></div><div class="bar" style="--v:16"><i class="ask"></i><b>+16%</b></div><div class="bar"><em>no valid network</em></div></div>
             </div>
           </div>
             </div>
           </div>
-          <figcaption>Forecasting skill (Brier skill score). 100% is a perfect forecast; 0% is no better than always guessing the average success rate. Round 1 covers 24 experiments, round 2 covers 16.<br>*Gemini is scored on 19 of 24 in round 1. Five of its calls failed, and they included some of the hardest cases, so its bars there are flattering.</figcaption>
+          <figcaption>Forecasting skill (Brier skill score). 100% is a perfect forecast; 0% is no better than always guessing the average success rate. The first round is scored on 24 proposals, the second on the 16 that came after the four results each network was revised on.<br>*Gemini is scored on 19 of 24 in round 1. Five of its direct forecasts failed and those included some of the hardest proposals, so its scores there look better than they should.</figcaption>
         </figure>
         <details>
           <summary>Raw Brier scores (lower is better)</summary>
           <div class="tw"><table>
-            <thead><tr><th scope="col">Model</th><th scope="col">Round 1, ask</th><th scope="col">Round 1, network</th><th scope="col">Round 2, ask</th><th scope="col">Round 2, network</th></tr></thead>
+            <thead><tr><th scope="col">Model</th><th scope="col">Round 1, direct</th><th scope="col">Round 1, network</th><th scope="col">Round 2, direct</th><th scope="col">Round 2, network</th></tr></thead>
             <tbody>
               <tr><th scope="row">Gemini 4 Neon</th><td>0.0646</td><td>0.1505</td><td>0.1002</td><td>0.1742</td></tr>
               <tr><th scope="row">GPT-6.2 Sol</th><td>0.1120</td><td>0.2124</td><td>0.1506</td><td>0.2143</td></tr>
@@ -198,37 +188,23 @@ thead th{color:var(--label)}tbody th{font-weight:400}
             </tbody>
           </table></div>
         </details>
-        <p>The networks weren’t junk. With no hint about how often experiments succeed, all four models wrote round-one networks that implied a rate of 37 to 39%. The real rate was 42%. In round two, Gemini and Opus even added new hidden variables on their own after results that surprised them.</p>
-        <p>They still lost, in every matchup where the model managed to build a working network.</p>
-
-        <h2 class="sec">What got lost</h2>
-        <p>The round-two logs have a perfect example. One of the four experiments swapped in a method called shrinkage LDA, and the score got much worse. Later, another proposal suggested nearly the same swap. Here’s what Gemini made of it:</p>
+        <p>One proposal in the second round shows where the gap comes from. One of the four experiments that the models saw replaced logistic regression with a method called shrinkage LDA and the score got much worse, then a later proposal suggested nearly the exact same swap. Before seeing any results, Gemini gave this proposal a 62% chance when asked directly and its network gave it 51%, both of which are reasonable in isolation. After seeing the four results the direct forecast dropped to 6%, while the network only moved to 50%. Gemini remembered that LDA specifically had failed. Its network could not, as LDA had been sorted into categories such as “model switch” and “strong fit” and nothing in those categories says which model was being switched to. The proposal failed again.</p>
         <figure>
           <div class="fig">
-            <p class="figt">“Will this LDA swap help?” (It didn’t.)</p>
-            <svg class="slope" viewBox="42 24 380 224" role="img" aria-label="Gemini’s forecast for the repeat idea. Just asking: 62 percent before seeing results, 6 percent after. Its network: 51 percent before, 50 percent after.">
+            <p class="figt">Gemini’s forecast for the second LDA swap</p>
+            <svg class="slope" viewBox="42 24 400 224" role="img" aria-label="Gemini’s forecast for the second LDA swap. Asked directly: 62 percent before seeing results, 6 percent after. Its network: 51 percent before, 50 percent after.">
             <g stroke="#dfe3df"><path d="M100 30V218M300 30V218"/></g>
             <g fill="none" stroke-width="2" stroke-linecap="round"><path stroke="#1b7fa8" d="M100 48.8L300 194.4"/><path stroke="#3d9e2a" d="M100 76.9L300 79.0"/></g>
             <g stroke="#fff" stroke-width="2"><g fill="#1b7fa8"><circle cx="100" cy="48.8" r="6"/><circle cx="300" cy="194.4" r="6"/></g><g fill="#3d9e2a"><circle cx="100" cy="76.9" r="6"/><circle cx="300" cy="79.0" r="6"/></g></g>
             <g class="v" text-anchor="end"><text class="v" x="86" y="52.8">62%</text><text class="v" x="86" y="81.9">51%</text></g>
-            <text x="314" y="198.4"><tspan class="v">6%</tspan> just asking</text><text x="314" y="83.0"><tspan class="v">50%</tspan> its network</text>
+            <text x="314" y="198.4"><tspan class="v">6%</tspan> asked directly</text><text x="314" y="83.0"><tspan class="v">50%</tspan> its network</text>
             <text x="100" y="240" text-anchor="middle">Before any results</text><text x="300" y="240" text-anchor="middle">After four results</text>
           </svg>
           </div>
-          <figcaption>Gemini’s forecast for the repeat idea, before and after it saw four results, including the first LDA failure.</figcaption>
+          <figcaption>The chance Gemini gave the second LDA swap before and after seeing the four results, one of which was the first LDA failure.</figcaption>
         </figure>
-        <p>Asked directly, Gemini remembered the failure and dropped its forecast to 6%. Its network barely moved. By then “LDA” had been filed under “model switch,” so the one fact that mattered never reached the math.</p>
-        <p>The same squeeze showed up elsewhere:</p>
-        <ul>
-          <li><b>No sense of direction.</b> Opus’s network tracked what <em>kind</em> of change was proposed, but not whether it pushed the right way. After a couple of good calibration tweaks, it got excited about bad ones too. It ended up giving failures a higher average chance (46%) than real improvements (37%).</li>
-          <li><b>No way to say “obviously not.”</b> One proposal put gradient-boosted trees on a tiny dataset with 99 classes. GPT said 1% when asked. Its network said 53%.</li>
-          <li><b>Categories that did nothing.</b> In round one, my “execution risk” variable came back “low” 84 times out of 96. That one’s on me.</li>
-        </ul>
-
-        <h2 class="sec">So, is it a bad idea?</h2>
-        <p>I don’t think so. I could only find these failures <em>because</em> the networks were explicit. I could point to the exact bucket that swallowed the LDA result, which you can’t do with a hunch.</p>
-        <p>What I’d drop is the format. A handful of categories and hand-edited probability tables is too small a container for what these models already know. I’d try continuous models that update automatically, variables that track direction, and room to add something like “we tried this and it flopped.”</p>
-        <p>The usual caution applies: this is 48 experiments, two Kaggle problems and one run per forecast. Many of the proposals were also written to make things worse on purpose, which helps whichever side is good at spotting obvious losers. Treat it as a diagnosis, not a final verdict.</p>
+        <p>The network Opus wrote shows the same problem in a different way. It tracked what kind of change was being proposed, such as a calibration change or a new model, but not whether that change pushed in a helpful or harmful direction. After seeing two calibration changes succeed it raised the probability for that whole category, and the harmful calibration changes that came later were carried up along with it. By the end it gave the proposals that failed a higher average chance (46%) than the ones that worked (37%). The networks also struggled to rule anything out. One proposal replaced a linear model with gradient-boosted trees on a dataset with only 990 rows and 99 classes. GPT gave this a 1% chance when asked directly, yet its network gave it 53%. In all of these cases the model already had the right intuition, and it was lost once it had to fit inside the categories.</p>
+        <p>This does not mean that the idea should be thrown out. These failures could only be traced because the networks were explicit in the first place, and we can point to the exact category that swallowed the LDA result in a way that we cannot do with a direct forecast. The problem here is rather the format, where a handful of categories and tables edited by hand have to stand in for everything a model knows about machine learning. A stronger version would use continuous variables that update automatically from the results, track the direction of a change instead of only its kind, and leave room to add something new such as whether a similar idea has already failed. There are limits to the evidence here as well, as this is only 48 proposals across two Kaggle problems with a single run for each forecast. Many of the proposals were also written to make the score worse on purpose, which favors whichever approach is better at spotting an obvious loser. Still, the pattern held for every model that wrote a working network. Language models can write their intuition down, but for now they are better off just using it.</p>
         <p class="see"><span class="lab">See also:</span><a href="https://github.com/acortez0212/ai-rd-experiment-selection">Code and logs</a>, <a href="https://github.com/autolab-ai/EV-estimation">the EV-estimation dataset</a>, <a href="https://arxiv.org/abs/2507.12547">Wong et al. on model synthesis</a></p>
       </article>
       <footer class="foot"><span>© 2026 Alan Cortez</span><span>Last updated December 2026</span></footer>
