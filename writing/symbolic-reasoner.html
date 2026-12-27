@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does AI Need a Separate Symbolic Reasoner? | Alan Cortez</title>
+<meta name="description" content="A response to Henry Kautz’s The Third AI Summer: chain-of-thought models suggest that complex reasoning may not need a separate symbolic engine.">
+<style>
+:root{color-scheme:light;--hs:"Segoe UI",Seravek,Ubuntu,Calibri,"Noto Sans","DejaVu Sans",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:#fff;color:#23272a;font:15px/1.6 var(--hs);overflow-x:clip}
+a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mw{--bg:#f3f4f1;--panel:#fff;--pline:#e1e4de;--ink:#23272a;--muted:#6a7177;--title:#13698c;--link:#00739a;--hover:#004c66;--rule:#3d9e2a;--soft:#a3cf8c;--line:#dfe3df;--label:#3a4247;--tint:#f2f8f9;
+  background:var(--bg);color:var(--ink);font:15px/1.62 var(--hs);min-height:100vh;padding-bottom:48px;color-scheme:light}
+.mw a{color:var(--link);text-decoration:none}
+.mw a:hover{color:var(--hover);text-decoration:underline;text-underline-offset:2px}
+.shell{max-width:1202px;margin:0 auto;padding-inline:16px;display:grid;grid-template-columns:clamp(160px,16vw,205px) minmax(0,955px);column-gap:10px;justify-content:center}
+.top{grid-column:2;grid-row:1;border-bottom:2px solid var(--rule);padding-top:16px}
+.mark{display:inline-block;font-size:17px;font-weight:600;letter-spacing:.005em;padding:4px 0 7px}
+.mw a.mark{color:var(--ink)}
+.mw a.mark:hover{color:var(--ink);text-decoration:none}
+.rail{grid-column:1;grid-row:2;padding:30px 14px 0 2px;font-size:14px;line-height:1.4}
+.rail ul{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 10px}
+.rail .sub{margin:7px 0 12px;padding:0}
+.rail .sub li{margin:0 0 7px;padding-left:12px;font-size:13.5px}
+.panel{grid-column:2;grid-row:2;background:var(--panel);border:1px solid var(--pline);border-top:0;padding:24px 30px 26px}
+.crumbs{font-size:13px;color:var(--muted);margin:0 0 6px}
+.mw .crumbs a{color:var(--muted)}
+.mw .crumbs a:hover{color:var(--hover)}
+.crumbs span{margin:0 5px}
+.mw h1{font:400 30px/1.2 var(--hs);color:var(--title);margin:0;padding-bottom:9px;border-bottom:2px solid var(--soft);letter-spacing:-.005em}
+.body{padding-top:16px}
+.mw p{margin:0 0 12px;max-width:52em}
+.lab{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--label)}
+.mw p.see{border-top:1px solid var(--line);padding-top:12px;margin-top:6px;max-width:none}
+.see .lab{margin-right:6px}
+.mw section{border-top:1px solid var(--line);padding:14px 0 6px;scroll-margin-top:12px}
+.mw h2.lab{margin:0 0 10px}
+.entry{margin:0 0 14px;scroll-margin-top:12px}
+.mw h3{font:600 15px/1.45 var(--hs);color:var(--ink);margin:0 0 2px}
+.mw .entry p{margin:0}
+.dim{color:var(--muted)}
+.foot{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px}
+@media(max-width:640px){
+.shell{display:block;padding:0}
+.top{padding:10px 16px 0}
+.mark{font-size:16px}
+.rail{padding:0 16px;border-bottom:1px solid var(--line)}
+.rail>ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.rail li{margin:0}
+.rail .sub{display:none}
+.rail a{display:inline-block;padding:11px 0}
+.panel{border:0;padding:16px 16px 20px}
+.mw h1{font-size:26px}
+.mw{padding-bottom:0}
+}
+
+.mw h1+.when{font-size:13px;color:var(--muted);margin:10px 0 0}
+.mw h2.sec{font:600 19px/1.35 var(--hs);color:var(--title);margin:26px 0 8px}
+</style>
+</head>
+<body>
+<div class="mw">
+  <div class="shell">
+    <header class="top" id="l-top"><a class="mark" href="../index.html">Alan Cortez</a></header>
+    <nav class="rail" aria-label="Topics">
+      <ul>
+        <li><a href="../index.html#l-about">About</a></li>
+        <li><a href="../index.html#l-research">Research &amp; projects</a></li>
+        <li><a href="../index.html#l-writing">Writing</a>
+          <ul class="sub">
+            <li><a href="#l-top" aria-current="page">Symbolic reasoners</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <main class="panel">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../index.html#l-writing">Writing</a></nav>
+      <h1>Does AI Need a Separate Symbolic Reasoner?</h1>
+      <p class="when">December 2026</p>
+      <article class="body">
+        <p>Kautz in <a href="https://doi.org/10.1002/aaai.12036">The Third AI Summer</a> presents several approaches for the future of AI systems that are neuro-symbolic, rather than just purely relying on symbols or purely relying on neural networks. The approach that he describes as the most promising is the Neuro[Symbolic] architecture, embedding a symbolic reasoning engine inside a neural reasoning engine.</p>
+        <p>What if we really don’t need separate symbolic reasoning to achieve performance?</p>
+
+        <h2 class="sec">Fast and slow</h2>
+        <p>Kautz distinguishes system 1 reasoning as the neural approach, analogous to the “fast” reasoning from <em>Thinking, Fast and Slow</em> by Daniel Kahneman where quick inferences are drawn. System 2 reasoning is the symbolic approach that is called upon by system 1 for more complex reasoning tasks that require mental work. He emphasizes the necessity of this combined approach.</p>
+        <p>Earlier on though, he presents a “remarkable example” where a transformer was trained on producing simplified mathematical expressions (which are inherently symbolic), without any symbolic reasoning nor deriving any steps. Kautz glances over this example without necessarily addressing the question above.</p>
+        <p>It also matters what the goal is. Kautz explicitly mentions that not being able to understand neural systems internally is “not a problem if our ultimate goal is not to understand human intelligence but to create AI systems that can solve the countless problems in science, engineering, and commerce that are beyond human abilities”. I will make the assumption that he is aiming to not create a model of human intelligence but to create AI systems to solve problems.</p>
+
+        <h2 class="sec">Reasoning at one pace</h2>
+        <p>The mention of the transformer almost foreshadows the current paradigm we see at the frontier. We have seen the rise of reasoning models that have a ‘Chain-of-Thought’ (CoT) in natural language, which acts as a scratch pad that helps them reason through the answer to what a user is asking before coming up with a response.</p>
+        <p>For these models there is not a clear divide of system 1 ‘fast’ and system 2 ‘slow’ reasoning. A more complex problem could get a longer reasoning time from the model, and thus more computation to produce a better answer, while still reasoning at the same ‘pace’. I believe this distinction is not necessary for AI systems, even though it appears to be inspired by human cognition much like how neural networks are inspired by neurons in the brain.</p>
+        <p>If we inspect the reasoning traces themselves, they follow an imitation of how a human speaker would out loud try and work through a problem, correcting itself through the process and ‘thinking’ of what the next steps could be. Notably, none of it contains any more complex symbolic reasoner. All of it is done through verbalizing natural language, and potentially using symbols when required, such as when doing a math problem like humans do. Here essentially system 1 and system 2 thinking have been collapsed into the same sort of computation.</p>
+
+        <h2 class="sec">The exception with math</h2>
+        <p>The exception with math here though is interesting because it still may on some level require symbols to verify its outputs, as we have seen recently with AI proving and disproving theorems. Often it relies on Lean, where the model generates a hypothesis in natural language and then converts it into symbolic math in the Lean language. There is then a checker that tells it whether what it defined holds up and can be proven symbolically.</p>
+        <p>Thus, at least pertaining to mathematics, there still exists some sort of symbolic system that acts as feedback for the model, letting it further refine its own reasoning.</p>
+
+        <h2 class="sec">Necessary or just useful?</h2>
+        <p>As with the Lean example, I am not saying here that symbolic systems are totally useless, but rather that they remain important for verifying correctness on hard problems. Yet, I do not believe they are required to perform the reasoning itself. Modern CoT models suggest that we can have complex reasoning through just neural computation and not a separate engine or system.</p>
+        <p>Even if Kautz’s separation of system 1 and system 2 reasoning accurately models how human cognition works, this does not imply that we need to model AI systems after it. If his goal is to build AI systems capable of solving complex problems rather than replicating how human cognition works, then I think he needs to provide a stronger justification for why a separate symbolic reasoner is necessary, rather than simply useful in certain contexts.</p>
+        <p>Remember, neural networks are inspired by how neurons in our brain work, but they are not necessarily a 1:1 representation of how our brain actually works.</p>
+        <p class="see"><span class="lab">See also:</span><a href="formalizing-intuition.html">Can Language Models Formalize Their Own Intuition?</a></p>
+      </article>
+      <footer class="foot"><span>© 2026 Alan Cortez</span><span>Last updated December 2026</span></footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>
