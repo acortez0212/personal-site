@@ -139,7 +139,7 @@ thead th{color:var(--label)}tbody th{font-weight:400}
         <p>It raises the question of whether a model can take the intuition it already has about machine learning, write it down as a program, and still forecast as well as it did before. I will argue that it cannot yet, and that the reason for this is not that the models write bad programs but rather that the programs are too small to hold what the models already know.</p>
 
         <h2 class="sec">The setup</h2>
-        <p>The experiments come from EV-Estimation, a public dataset of proposed changes to training scripts for Kaggle problems. Four models were given 48 unseen proposals across two of the problems, and had to give the probability that each change would improve the score.</p>
+        <p>The experiments come from <a href="https://github.com/autolab-ai/EV-estimation">EV-Estimation</a>, a public dataset of proposed changes to training scripts for Kaggle problems. Four models were given 48 unseen proposals across two of the problems, and had to give the probability that each change would improve the score.</p>
         <p>Each model did this in two ways. In the first, it was asked for the probability directly. In the second, it wrote a Bayesian network, which is a small set of variables with tables of probabilities connecting them, then sorted the proposal into the categories of that network and let the network compute the probability.</p>
         <figure>
           <div class="fig flow">
@@ -152,7 +152,6 @@ thead th{color:var(--label)}tbody th{font-weight:400}
             <div class="arr" aria-hidden="true">→</div>
             <div class="box">Chance it helps<small>0 to 100%</small></div>
           </div>
-          <figcaption>The two ways each model made a forecast, with the model and the proposal held the same.</figcaption>
         </figure>
         <p>The first round fixed two variables ahead of time, how plausible the idea is and how risky it is to execute. The second round instead had the models come up with their own variables, then see the results of four experiments one at a time and revise their networks after each of them. The direct forecasts were given the exact same four results, so neither side had more evidence than the other.</p>
 
@@ -213,13 +212,16 @@ thead th{color:var(--label)}tbody th{font-weight:400}
             <text x="100" y="240" text-anchor="middle">Before any results</text><text x="300" y="240" text-anchor="middle">After four results</text>
           </svg>
           </div>
-          <figcaption>The chance Gemini gave the second LDA swap before and after seeing the four results, one of which was the first LDA failure.</figcaption>
         </figure>
         <p>After seeing the four results Gemini’s direct forecast dropped to 6%, while its network only moved to 50%. Gemini remembered that LDA specifically had failed. Its network could not, as LDA had been sorted into categories such as “model switch” and “strong fit” and nothing in those categories says which model was being switched to. The proposal failed again.</p>
 
         <h2 class="sec">The same problem elsewhere</h2>
         <p>The network Opus wrote tracked what kind of change was being proposed, but not whether that change pushed in a helpful or harmful direction. By the end it gave the proposals that failed a higher average chance (46%) than the ones that worked (37%).</p>
         <p>The networks also struggled to rule anything out. One proposal replaced a linear model with gradient-boosted trees on a dataset with only 990 rows and 99 classes. GPT gave this a 1% chance when asked directly, yet its network gave it 53%. In all of these cases the model already had the right intuition, and it was lost once it had to fit inside the categories.</p>
+
+        <h2 class="sec">GLM-5.3 could not write one</h2>
+        <p>GLM-5.3, the only open-weight model here, did not get far enough in the second round for its network to lose. In the first round it wrote a valid network on its second attempt, after being shown the error from the first. The second round asked for more at once, as the model had to come up with the variables, connect them, and fill in tables where every row adds up to exactly 1. It failed on both sets of proposals, even with a second attempt on each.</p>
+        <p>It was not cut off partway through either. Each time it finished its answer normally, yet the network it gave was not valid. Asked directly though, the same model went from 19% worse than guessing the average to 16% better once it saw the four results. It could learn from the evidence, but it could not write a program to hold it.</p>
 
         <h2 class="sec">What would close the gap</h2>
         <p>This does not mean that the idea should be thrown out. These failures could only be traced because the networks were explicit in the first place, and we can point to the exact category that swallowed the LDA result in a way that we cannot do with a direct forecast.</p>
