@@ -66,6 +66,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2p
 .dia{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
 .dia text{font:14px var(--hs);fill:var(--label)}
 .dia .v{font-weight:600;fill:var(--ink)}
+.dia .w{font-weight:600;fill:#fff}
 .dia .s{font-size:13px;fill:var(--muted)}
 .dia .p{animation:pulse 3.6s var(--d) ease-in-out infinite}
 @keyframes pulse{0%,30%,100%{opacity:1}12%{opacity:.35}}
@@ -143,6 +144,21 @@ a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2p
         </figure>
         <p>Thus, at least where Lean is used, there still exists some sort of symbolic system that acts as feedback for the model, letting it further refine its own reasoning.</p>
         <p>Times are changing though. More of this is now done in just natural language, such as when <a href="https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/">Gemini reached the gold-medal standard</a> at the 2025 International Mathematical Olympiad without converting anything into Lean.</p>
+
+        <h2 class="sec">No chain at all</h2>
+        <p>Even the chain itself may not be necessary. Anthropic’s unreleased <a href="https://the-decoder.com/anthropics-internal-model-7-can-solve-complex-problems-without-showing-its-work/">Model 7</a> was <a href="https://agihunt.info/en/p/1a2a54a9e79f3b8865ff0abc52a">reportedly</a> given a conjecture about knots from 2001 and had to answer without any CoT. The first word it wrote was “False”, and only then did it write out the disproof.</p>
+        <figure>
+          <div class="fig">
+          <svg class="dia" viewBox="0 0 420 185" role="img" aria-label="A chain-of-thought model takes many steps before its answer. Model 7 writes the word False first and the disproof after it.">
+            <text class="v" x="16" y="24">Chain-of-Thought</text><path d="M24 48H346" stroke="#1b7fa8" stroke-opacity=".3" stroke-width="2"/><g fill="#1b7fa8"><circle class="p" style="--d:0.0s" cx="24" cy="48" r="6.5"/><circle class="p" style="--d:0.2s" cx="48" cy="48" r="6.5"/><circle class="p" style="--d:0.4s" cx="72" cy="48" r="6.5"/><circle class="p" style="--d:0.6s" cx="96" cy="48" r="6.5"/><circle class="p" style="--d:0.8s" cx="120" cy="48" r="6.5"/><circle class="p" style="--d:1.0s" cx="144" cy="48" r="6.5"/><circle class="p" style="--d:1.2s" cx="168" cy="48" r="6.5"/><circle class="p" style="--d:1.4s" cx="192" cy="48" r="6.5"/><circle class="p" style="--d:1.6s" cx="216" cy="48" r="6.5"/><circle class="p" style="--d:1.8s" cx="240" cy="48" r="6.5"/><circle class="p" style="--d:2.0s" cx="264" cy="48" r="6.5"/><circle class="p" style="--d:2.2s" cx="288" cy="48" r="6.5"/><circle class="p" style="--d:2.4s" cx="312" cy="48" r="6.5"/></g><rect x="336" y="34" width="66" height="28" rx="5" fill="#3d9e2a"/><text class="w" x="369" y="53" text-anchor="middle">answer</text>
+            <text class="v" x="16" y="104">Model 7</text><rect x="16" y="116" width="66" height="30" rx="5" fill="#3d9e2a"/><text class="w" x="49" y="136" text-anchor="middle">False</text>
+            <g fill="#1b7fa8" fill-opacity=".45"><rect class="p" style="--d:0.4s" x="104" y="118" width="270" height="6" rx="3"/><rect class="p" style="--d:0.7s" x="104" y="130" width="240" height="6" rx="3"/><rect class="p" style="--d:1.0s" x="104" y="142" width="150" height="6" rx="3"/></g><text class="s" x="104" y="174">disproof, written after</text>
+          </svg>
+          </div>
+        </figure>
+        <p>Earlier a harder problem meant a longer chain, yet here one of the hardest kinds of problems had no chain in the first place. This is much closer to Kautz’s own remarkable example, where the transformer “could simply guess the correct answer”. By his distinction a conjecture is exactly what system 2 is for, yet Model 7 answered it the way that system 1 would.</p>
+        <p>This does not mean that no reasoning happened though, only that none of it was written down. The prompt reportedly had filler tokens in it, which may have given the model room to work through the problem internally. A <a href="https://arxiv.org/abs/2611.09063">preprint from November</a> had also already given counterexamples to the same conjecture, and even though this was reportedly checked for, it is hard to fully rule out that the model had seen something similar.</p>
+        <p>It also raises a different problem. A chain of thought can at least be read, much like how the networks in <a href="formalizing-intuition.html">my other post</a> could be opened up to see where they went wrong. With Model 7 there is only the answer and whatever it writes afterward. This is where symbols still have a place, as something like Lean can check a proof no matter how the model came up with it.</p>
 
         <h2 class="sec">Necessary or just useful?</h2>
         <p>As with the Lean example, I am not saying here that symbolic systems are totally useless, but rather that they remain important for verifying correctness on hard problems. Yet, I do not believe they are required to perform the reasoning itself. Modern CoT models suggest that we can have complex reasoning through just neural computation and not a separate engine or system.</p>
