@@ -136,7 +136,7 @@ thead th{color:var(--label)}tbody th{font-weight:400}
       <p class="when">December 2026</p>
       <article class="body">
         <p>Brooke-Wilson and Tenenbaum’s Model Synthesis Architectures propose that a language model should reason by writing a small probabilistic program of the problem it is trying to solve, and then revising that program as new evidence comes in. The appeal here is transparency. If a model is simply asked for an answer then its assumptions are buried somewhere in a pile of text, yet with a program every assumption is laid out where it can be read and checked.</p>
-        <p>It raises the question of whether a model can take the intuition it already has about machine learning, write it down as a program, and still forecast as well as it did before. I will argue that it cannot yet, and that the reason for this is not that the models write bad programs but rather that the programs are too small to hold what the models already know.</p>
+        <p>It raises the question of whether a model can take the intuition it already has about machine learning, write it down as a program, and still forecast as well as it did before.</p>
 
         <h2 class="sec">The setup</h2>
         <p>The experiments come from <a href="https://github.com/autolab-ai/EV-estimation">EV-Estimation</a>, a public dataset of proposed changes to training scripts for Kaggle problems. Four models were given 48 unseen proposals across two of the problems, and had to give the probability that each change would improve the score.</p>
