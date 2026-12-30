@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Game Decompilation Teaches Us About Measuring AI Progress | Alan Cortez</title>
+<meta name="description" content="What a year of decompiling old video games shows about benchmarks, averages, merge rates, and leaderboards as AI gets good at a task.">
+<style>
+:root{color-scheme:light;--hs:"Segoe UI",Seravek,Ubuntu,Calibri,"Noto Sans","DejaVu Sans",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:#fff;color:#23272a;font:15px/1.6 var(--hs);overflow-x:clip}
+a:focus-visible,button:focus-visible{outline:2px solid #1b8fb5;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mw{--bg:#f3f4f1;--panel:#fff;--pline:#e1e4de;--ink:#23272a;--muted:#6a7177;--title:#13698c;--link:#00739a;--hover:#004c66;--rule:#3d9e2a;--soft:#a3cf8c;--line:#dfe3df;--label:#3a4247;--tint:#f2f8f9;
+  background:var(--bg);color:var(--ink);font:15px/1.62 var(--hs);min-height:100vh;padding-bottom:48px;color-scheme:light}
+.mw a{color:var(--link);text-decoration:none}
+.mw a:hover{color:var(--hover);text-decoration:underline;text-underline-offset:2px}
+.shell{max-width:1202px;margin:0 auto;padding-inline:16px;display:grid;grid-template-columns:clamp(160px,16vw,205px) minmax(0,955px);column-gap:10px;justify-content:center}
+.top{grid-column:2;grid-row:1;border-bottom:2px solid var(--rule);padding-top:16px}
+.mark{display:inline-block;font-size:17px;font-weight:600;letter-spacing:.005em;padding:4px 0 7px}
+.mw a.mark{color:var(--ink)}
+.mw a.mark:hover{color:var(--ink);text-decoration:none}
+.rail{grid-column:1;grid-row:2;padding:30px 14px 0 2px;font-size:14px;line-height:1.4}
+.rail ul{list-style:none;margin:0;padding:0}
+.rail li{margin:0 0 10px}
+.rail .sub{margin:7px 0 12px;padding:0}
+.rail .sub li{margin:0 0 7px;padding-left:12px;font-size:13.5px}
+.panel{grid-column:2;grid-row:2;background:var(--panel);border:1px solid var(--pline);border-top:0;padding:24px 30px 26px}
+.crumbs{font-size:13px;color:var(--muted);margin:0 0 6px}
+.mw .crumbs a{color:var(--muted)}
+.mw .crumbs a:hover{color:var(--hover)}
+.crumbs span{margin:0 5px}
+.mw h1{font:400 30px/1.2 var(--hs);color:var(--title);margin:0;padding-bottom:9px;border-bottom:2px solid var(--soft);letter-spacing:-.005em}
+.body{padding-top:16px}
+.mw p{margin:0 0 12px;max-width:52em}
+.lab{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--label)}
+.mw p.see{border-top:1px solid var(--line);padding-top:12px;margin-top:6px;max-width:none}
+.see .lab{margin-right:6px}
+.mw section{border-top:1px solid var(--line);padding:14px 0 6px;scroll-margin-top:12px}
+.mw h2.lab{margin:0 0 10px}
+.entry{margin:0 0 14px;scroll-margin-top:12px}
+.mw h3{font:600 15px/1.45 var(--hs);color:var(--ink);margin:0 0 2px}
+.mw .entry p{margin:0}
+.dim{color:var(--muted)}
+.foot{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px}
+@media(max-width:640px){
+.shell{display:block;padding:0}
+.top{padding:10px 16px 0}
+.mark{font-size:16px}
+.rail{padding:0 16px;border-bottom:1px solid var(--line)}
+.rail>ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.rail li{margin:0}
+.rail .sub{display:none}
+.rail a{display:inline-block;padding:11px 0}
+.panel{border:0;padding:16px 16px 20px}
+.mw h1{font-size:26px}
+.mw{padding-bottom:0}
+}
+
+.mw h1+.when{font-size:13px;color:var(--muted);margin:10px 0 0}
+.mw h2.sec{font:600 19px/1.35 var(--hs);color:var(--title);margin:26px 0 8px}
+.mw figure{margin:20px 0 22px;border:1px solid var(--pline);max-width:780px}
+.fig{padding:16px}
+.dia{display:block;width:100%;max-width:520px;margin:0 auto;height:auto}
+.dia text{font:14px var(--hs);fill:var(--label)}
+.dia .v{font-weight:600;fill:var(--ink)}
+.dia .w{font-weight:600;fill:#fff}
+.dia .s{font-size:13px;fill:var(--muted)}
+.dia .p{animation:pulse 3.6s var(--d) ease-in-out infinite}
+@keyframes pulse{0%,30%,100%{opacity:1}12%{opacity:.35}}
+.dia .run{offset-path:path("M356 86V112Q356 128 340 128H80Q64 128 64 112V92");animation:run 3.6s ease-in-out infinite}
+@keyframes run{0%{offset-distance:0;opacity:0}15%,85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.dia .run{display:none}}
+.figt{font-weight:600;margin:0 0 10px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--label);margin:0 0 14px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px}
+.ask{background:var(--ask)}.net{background:var(--net)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px 32px}
+details{font-size:13.5px;margin:0 0 18px;max-width:780px}
+summary{cursor:pointer;color:var(--link)}
+summary:focus-visible{outline:2px solid #1b8fb5;outline-offset:2px}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--label)}tbody th{font-weight:400}
+.fig{--ask:#1b7fa8;--net:#3d9e2a;padding:16px}
+.mw figcaption{padding:10px 16px;background:var(--tint);border-top:1px solid var(--pline);font-size:13.5px;line-height:1.5;color:var(--label)}
+.pair .dia{max-width:240px}
+.hb{display:grid;grid-template-columns:118px 1fr;align-items:center;font-size:13px;margin:0 0 7px}
+.tr{position:relative;height:16px;border-left:1px solid #8b9398}
+.tr i{position:absolute;inset:0 auto 0 0;width:max(2px,calc(var(--v)*2.9%));border-radius:0 4px 4px 0}
+.tr b{position:absolute;left:calc(max(2px,var(--v)*2.9%) + 6px);font:600 12.5px/16px var(--hs)}
+.call{border:1px solid var(--pline);border-left:3px solid var(--rule);background:var(--tint);padding:14px 20px 4px;margin:26px 0;max-width:780px}
+.mw .call h2.sec{margin-top:0}
+@media(max-width:640px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="mw">
+  <div class="shell">
+    <header class="top" id="l-top"><a class="mark" href="../index.html">Alan Cortez</a></header>
+    <nav class="rail" aria-label="Topics">
+      <ul>
+        <li><a href="../index.html#l-about">About</a></li>
+        <li><a href="../index.html#l-research">Research &amp; projects</a></li>
+        <li><a href="../index.html#l-writing">Writing</a>
+          <ul class="sub">
+            <li><a href="#l-top" aria-current="page">Measuring AI progress</a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+    <main class="panel">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../index.html#l-writing">Writing</a></nav>
+      <h1>What Game Decompilation Teaches Us About Measuring AI Progress</h1>
+      <p class="when">December 2026</p>
+      <article class="body">
+<p>Every time a new model comes out, two groups look at the same world and draw opposite conclusions. One points at a benchmark jump and says that coding has changed forever, while the other looks at their own codebase, sees nothing move, and calls it hype. The argument rarely goes anywhere because most software has no clean ground truth to settle it with.</p>
+<p>Matching decompilation is an exception to this as volunteers take console games from the 1990s and 2000s and reconstruct source code that compiles back into the exact same bytes. There is only one ground source of truth, either it matches or it doesn't so there really is nothing subjective to argue over about 'code quality' or whatnot.</p>
+<p>In 2026 this small field went through an entire transition. Its main benchmark went from 71.9% to 99.9%, the average pace of its established projects jumped to 4.22 times what it was, and <a href="https://decomp.dev/">decomp.dev</a>, the site that tracks it all, retired its public leaderboard. To see how this played out I had GPT-6.3 Astra analyze 54 of these projects and 1,685 changes to one game, Super Smash Bros. Melee.</p>
+<h2 class="sec">Small gains on paper can be large ones in practice</h2>
+<p>On <a href="https://retrobench.ai/">Retrobench</a>, a benchmark of five decompilation tasks, Opus 5 matched 81.6% of bytes on average and Opus 5.5 matched 98.4%. There are two ways to read this. You could first read this as accuracy and a good enough gain of 17 points on a benchmark. Read as what was left unmatched it went from 18.4% to 1.6%, so about 91% of the remaining error was gone.</p>
+<figure><div class="fig"><p class="figt">What was left unmatched on Retrobench</p>
+<div class="key"><span><i class="ask"></i>Released before September</span><span><i class="net"></i>September and after</span></div>
+<div role="img" aria-label="Unmatched share of bytes by model, from 28.1% for Opus 4.8 down to 0.1% for Gemini 4 Carbon and Fable 5.2."><div class="hb"><span>Opus 4.8</span><span class="tr"><i class="ask" style="--v:28.1"></i><b style="--v:28.1">28.1%</b></span></div><div class="hb"><span>Fable 5</span><span class="tr"><i class="ask" style="--v:18.2"></i><b style="--v:18.2">18.2%</b></span></div><div class="hb"><span>GPT-5.6 Sol</span><span class="tr"><i class="ask" style="--v:19.9"></i><b style="--v:19.9">19.9%</b></span></div><div class="hb"><span>Opus 5</span><span class="tr"><i class="ask" style="--v:18.4"></i><b style="--v:18.4">18.4%</b></span></div><div class="hb"><span>Fable 5.1</span><span class="tr"><i class="net" style="--v:2.2"></i><b style="--v:2.2">2.2%</b></span></div><div class="hb"><span>GPT-6 Astra</span><span class="tr"><i class="net" style="--v:5.7"></i><b style="--v:5.7">5.7%</b></span></div><div class="hb"><span>Opus 5.5</span><span class="tr"><i class="net" style="--v:1.6"></i><b style="--v:1.6">1.6%</b></span></div><div class="hb"><span>Gemini 4 Carbon</span><span class="tr"><i class="net" style="--v:0.1"></i><b style="--v:0.1">0.1%</b></span></div><div class="hb"><span>Fable 5.2</span><span class="tr"><i class="net" style="--v:0.1"></i><b style="--v:0.1">0.1%</b></span></div><div class="hb"><span>GPT-6.2 Astra</span><span class="tr"><i class="net" style="--v:2.6"></i><b style="--v:2.6">2.6%</b></span></div></div></div></figure>
+<p>This helps explain why adoption can feel so sudden. When a model leaves nearly a fifth of a hard problem broken, a person still has to go through all of it, and that can eat up whatever time was saved. At 1.6% they are mostly reviewing instead. An accuracy chart draws this as a gentle slope even though the work itself has changed. The timing here fits, as the first models to leave less than 6% unmatched came out in the first days of September and the output of real projects jumped that same month, yet timing alone does not prove that one caused the other.</p>
+<p>Eventually, the benchmark ran out. By November both Gemini 4 Carbon and Fable 5.2 had reached 99.9%, yet even at the end of December more than two thirds of the 162 games that Astra could follow were still unfinished. The same thing happened to SWE-bench Verified, which <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">OpenAI stopped reporting</a> in February after finding that models had been trained on the problems and that many of the tests were flawed. A benchmark is only useful in the middle of its range, and the faster progress gets the less time it spends there.</p>
+<h2 class="sec">The gains land in a few places first</h2>
+<p>Across the 54 projects the average pace went from 0.77 to 3.26 percentage points every 28 days after September 5, yet the median project fell from 0.21 to 0.025. Only 23 of the 54 went faster, and three of them (Metroid Prime, Metroid Prime 2: Echoes, and Super Mario Galaxy) supplied 63% of all the points gained in that stretch.</p>
+<figure><div class="fig"><p class="figt">Points of matching gained per project every 28 days</p>
+<div class="key"><span><i class="ask"></i>Average of all 54</span><span><i class="net"></i>Without the three leaders</span></div>
+<svg class="dia" viewBox="0 0 420 232" role="img" aria-label="Average pace sits near 0.8 until September, peaks around 3.6 on October 1, and falls below 1 by November. Without three leading projects the peak is about 2.">
+<rect x="289.3" y="38" width="40.9" height="168" fill="#f2f8f9"/><path d="M30 206.0H410" stroke="#8b9398"/><text class="s" x="22" y="210.0" text-anchor="end">0</text><path d="M30 165.5H410" stroke="#dfe3df"/><text class="s" x="22" y="169.5" text-anchor="end">1</text><path d="M30 125.0H410" stroke="#dfe3df"/><text class="s" x="22" y="129.0" text-anchor="end">2</text><path d="M30 84.5H410" stroke="#dfe3df"/><text class="s" x="22" y="88.5" text-anchor="end">3</text><path d="M30 44.0H410" stroke="#dfe3df"/><text class="s" x="22" y="48.0" text-anchor="end">4</text><text class="s" x="30.0" y="224">Jan</text><text class="s" x="91.9" y="224">Mar</text><text class="s" x="156.0" y="224">May</text><text class="s" x="220.0" y="224">Jul</text><text class="s" x="285.1" y="224">Sep</text><text class="s" x="349.1" y="224">Nov</text>
+<path d="M330.2 38V206" stroke="#6a7177" stroke-dasharray="3 3"/>
+<text class="s" x="283.3" y="52" text-anchor="end">Sep 5</text><text class="s" x="330.2" y="30" text-anchor="middle">Oct 14, index closes</text>
+<path d="M37.3 171.3L38.4 172.6L39.4 171.4L40.5 171.0L41.5 171.2L42.6 171.2L43.6 171.2L44.7 166.8L45.7 165.2L46.8 164.1L47.8 166.5L48.9 169.8L49.9 169.7L51.0 170.6L52.0 168.5L53.1 168.7L54.1 168.0L55.2 167.4L56.2 168.7L57.3 168.8L58.3 170.7L59.4 175.7L60.4 179.3L61.5 178.6L62.5 178.9L63.6 176.0L64.6 176.6L65.7 172.7L66.7 172.3L67.8 169.5L68.8 171.2L69.9 172.3L70.9 168.7L72.0 167.2L73.0 167.2L74.1 169.1L75.1 169.7L76.2 172.1L77.2 172.2L78.3 173.2L79.3 173.5L80.4 177.8L81.4 179.2L82.5 182.2L83.5 180.2L84.6 179.6L85.6 181.6L86.7 183.6L87.7 184.2L88.8 181.0L89.8 178.9L90.9 178.5L91.9 177.0L93.0 178.9L94.0 178.3L95.1 178.1L96.1 179.0L97.2 176.7L98.2 177.3L99.3 178.0L100.3 178.6L101.4 179.3L102.4 175.8L103.5 177.3L104.5 178.5L105.6 172.8L106.6 175.3L107.7 173.3L108.7 174.4L109.8 174.2L110.8 172.8L111.9 175.0L112.9 174.2L114.0 170.0L115.0 171.6L116.1 171.1L117.1 174.3L118.2 172.8L119.2 174.0L120.3 180.1L121.3 180.0L122.4 176.4L123.4 175.7L124.5 176.0L125.5 177.6L126.6 177.0L127.6 179.5L128.7 182.7L129.7 179.3L130.8 178.7L131.8 178.0L132.9 180.8L133.9 176.4L135.0 175.2L136.0 173.7L137.1 178.7L138.1 178.8L139.2 177.5L140.2 178.0L141.3 177.8L142.3 177.8L143.4 179.4L144.4 182.7L145.5 184.5L146.5 184.7L147.6 185.2L148.6 188.3L149.7 193.0L150.7 195.4L151.8 194.9L152.8 190.0L153.9 191.5L154.9 190.2L156.0 190.4L157.0 189.7L158.1 189.9L159.1 189.3L160.2 189.1L161.2 189.8L162.3 187.3L163.3 185.1L164.4 180.3L165.4 179.2L166.5 176.8L167.5 179.7L168.6 177.4L169.6 178.3L170.7 176.1L171.7 175.1L172.8 173.0L173.8 172.7L174.9 170.0L175.9 169.6L177.0 171.7L178.0 172.6L179.1 174.4L180.1 174.9L181.2 177.5L182.2 179.6L183.3 176.5L184.3 175.9L185.4 178.5L186.4 179.8L187.5 179.8L188.5 180.3L189.6 183.3L190.6 183.2L191.7 182.7L192.7 181.3L193.8 180.0L194.8 178.6L195.9 178.1L196.9 174.6L198.0 178.1L199.0 177.4L200.1 178.0L201.1 177.4L202.2 178.9L203.2 175.6L204.3 174.4L205.3 173.3L206.4 173.0L207.4 176.5L208.5 174.4L209.5 176.1L210.6 176.6L211.6 180.3L212.7 180.9L213.7 181.5L214.8 181.0L215.8 181.4L216.9 180.3L217.9 181.7L219.0 176.9L220.0 175.0L221.0 174.6L222.1 173.6L223.1 175.6L224.2 172.7L225.2 170.8L226.3 168.9L227.3 169.9L228.4 169.5L229.4 166.2L230.5 163.2L231.5 154.8L232.6 156.0L233.6 155.7L234.7 158.4L235.7 159.2L236.8 159.0L237.8 155.5L238.9 155.1L239.9 156.2L241.0 152.1L242.0 149.1L243.1 149.2L244.1 152.8L245.2 155.5L246.2 164.3L247.3 163.3L248.3 167.9L249.4 166.7L250.4 165.6L251.5 164.3L252.5 167.5L253.6 169.3L254.6 168.0L255.7 168.3L256.7 170.9L257.8 171.4L258.8 169.7L259.9 168.4L260.9 168.2L262.0 168.9L263.0 169.8L264.1 171.0L265.1 172.1L266.2 174.9L267.2 174.6L268.3 174.8L269.3 175.5L270.4 180.3L271.4 180.3L272.5 179.5L273.5 179.7L274.6 180.1L275.6 180.2L276.7 179.8L277.7 179.8L278.8 176.8L279.8 176.8L280.9 176.4L281.9 174.1L283.0 163.2L284.0 158.6L285.1 142.4L286.1 119.2L287.2 95.1L288.2 88.9L289.3 87.3L290.3 77.9L291.4 73.6L292.4 68.4L293.5 69.9L294.5 69.3L295.6 66.3L296.6 67.4L297.7 77.1L298.7 79.6L299.8 91.8L300.8 112.5L301.9 135.2L302.9 129.9L304.0 123.7L305.0 128.8L306.1 123.8L307.1 110.3L308.2 105.2L309.2 97.4L310.3 96.5L311.3 80.5L312.4 78.3L313.4 79.1L314.5 80.1L315.5 77.0L316.6 59.4L317.6 68.4L318.7 70.8L319.7 66.3L320.8 63.8L321.8 70.0L322.9 74.5L323.9 82.2L325.0 81.6L326.0 95.2L327.1 98.0L328.1 92.0L329.2 96.0L330.2 101.0L331.3 119.5L332.3 122.0L333.4 121.5L334.4 127.4L335.5 137.4L336.5 149.6L337.6 152.4L338.6 152.3L339.7 151.8L340.7 156.2L341.8 155.7L342.8 164.5L343.9 164.6L344.9 166.0L346.0 168.5L347.0 170.6L348.1 178.9L349.1 183.0L350.2 186.6L351.2 188.2L352.3 188.7L353.3 190.6L354.4 197.0L355.4 197.9L356.5 198.5L357.5 198.9L358.6 199.3L359.6 200.0L360.7 200.4L361.7 199.8L362.8 199.3L363.8 199.9L364.9 199.8L365.9 199.6L367.0 197.5L368.0 196.8L369.1 193.9L370.1 191.6L371.2 191.8L372.2 192.5L373.3 192.6L374.3 183.1L375.4 182.6L376.4 168.0L377.5 167.1L378.5 166.2L379.6 165.1L380.6 164.0L381.7 164.6L382.7 164.4L383.8 166.9L384.8 168.9L385.9 170.1L386.9 170.0L388.0 165.7L389.0 173.6L390.1 173.0L391.1 186.8L392.2 183.5L393.2 185.0L394.3 185.8L395.3 186.7L396.4 187.2L397.4 187.7L398.5 186.1L399.5 186.6L400.6 186.9L401.6 183.0L402.7 187.1L403.7 187.5" fill="none" stroke="#1b7fa8" stroke-width="2" stroke-linejoin="round"/><path d="M37.3 174.0L38.4 174.9L39.4 174.0L40.5 174.3L41.5 175.1L42.6 176.3L43.6 177.6L44.7 173.1L45.7 171.8L46.8 170.6L47.8 172.2L48.9 175.6L49.9 176.4L51.0 177.5L52.0 175.3L53.1 175.5L54.1 175.0L55.2 173.7L56.2 174.7L57.3 173.7L58.3 174.5L59.4 180.0L60.4 183.0L61.5 182.6L62.5 182.6L63.6 179.3L64.6 179.9L65.7 176.2L66.7 176.5L67.8 174.2L68.8 176.2L69.9 177.2L70.9 173.5L72.0 171.8L73.0 171.5L74.1 172.9L75.1 173.5L76.2 175.3L77.2 175.0L78.3 176.2L79.3 176.0L80.4 179.6L81.4 180.3L82.5 182.7L83.5 182.1L84.6 181.6L85.6 183.4L86.7 185.4L87.7 186.1L88.8 184.5L89.8 182.1L90.9 181.6L91.9 180.0L93.0 182.4L94.0 181.3L95.1 181.2L96.1 182.0L97.2 179.7L98.2 179.3L99.3 180.0L100.3 180.8L101.4 181.6L102.4 179.9L103.5 179.6L104.5 180.8L105.6 179.4L106.6 182.1L107.7 179.5L108.7 181.0L109.8 180.8L110.8 179.3L111.9 181.6L112.9 180.6L114.0 176.0L115.0 177.5L116.1 177.0L117.1 178.3L118.2 176.6L119.2 177.9L120.3 179.7L121.3 179.6L122.4 175.8L123.4 174.7L124.5 175.2L125.5 176.9L126.6 176.3L127.6 178.2L128.7 181.6L129.7 177.9L130.8 177.3L131.8 176.7L132.9 180.1L133.9 175.5L135.0 174.2L136.0 172.7L137.1 178.0L138.1 178.2L139.2 176.7L140.2 177.3L141.3 177.3L142.3 177.3L143.4 179.0L144.4 182.7L145.5 184.6L146.5 184.7L147.6 185.0L148.6 188.2L149.7 193.1L150.7 195.7L151.8 195.2L152.8 189.9L153.9 191.4L154.9 190.0L156.0 189.9L157.0 189.3L158.1 189.5L159.1 188.7L160.2 188.4L161.2 189.0L162.3 186.4L163.3 183.9L164.4 179.1L165.4 178.5L166.5 176.1L167.5 179.9L168.6 178.0L169.6 179.4L170.7 178.3L171.7 177.1L172.8 174.9L173.8 174.6L174.9 171.8L175.9 171.3L177.0 173.7L178.0 174.6L179.1 176.4L180.1 176.5L181.2 179.3L182.2 181.0L183.3 178.1L184.3 177.5L185.4 179.9L186.4 181.5L187.5 181.9L188.5 182.9L189.6 186.3L190.6 186.2L191.7 186.2L192.7 186.4L193.8 185.4L194.8 184.1L195.9 183.7L196.9 180.5L198.0 183.6L199.0 183.0L200.1 182.8L201.1 182.3L202.2 184.0L203.2 180.1L204.3 178.7L205.3 177.9L206.4 177.1L207.4 179.1L208.5 176.6L209.5 178.1L210.6 178.7L211.6 181.9L212.7 182.4L213.7 182.7L214.8 182.2L215.8 182.2L216.9 180.7L217.9 182.1L219.0 176.9L220.0 175.0L221.0 174.7L222.1 173.8L223.1 176.5L224.2 174.5L225.2 172.3L226.3 171.4L227.3 172.5L228.4 172.0L229.4 168.8L230.5 166.3L231.5 157.6L232.6 159.1L233.6 159.3L234.7 161.9L235.7 162.6L236.8 162.9L237.8 159.1L238.9 157.7L239.9 158.7L241.0 153.7L242.0 150.9L243.1 151.2L244.1 154.7L245.2 157.2L246.2 166.5L247.3 165.3L248.3 169.8L249.4 168.4L250.4 167.5L251.5 165.9L252.5 169.2L253.6 170.8L254.6 170.0L255.7 170.0L256.7 172.2L257.8 172.6L258.8 170.6L259.9 169.6L260.9 169.6L262.0 171.0L263.0 172.1L264.1 173.7L265.1 174.9L266.2 177.9L267.2 177.3L268.3 177.6L269.3 177.8L270.4 183.2L271.4 183.3L272.5 183.2L273.5 184.2L274.6 184.9L275.6 184.6L276.7 184.3L277.7 184.1L278.8 181.4L279.8 181.3L280.9 180.8L281.9 178.6L283.0 178.2L284.0 178.7L285.1 174.6L286.1 174.7L287.2 175.7L288.2 173.1L289.3 174.4L290.3 170.5L291.4 170.3L292.4 168.7L293.5 171.2L294.5 171.3L295.6 168.5L296.6 170.6L297.7 170.8L298.7 168.9L299.8 171.5L300.8 170.5L301.9 170.5L302.9 169.7L304.0 167.3L305.0 170.4L306.1 169.5L307.1 157.0L308.2 150.9L309.2 142.2L310.3 141.0L311.3 126.2L312.4 125.8L313.4 128.3L314.5 130.4L315.5 131.8L316.6 131.6L317.6 136.3L318.7 138.4L319.7 140.5L320.8 139.7L321.8 142.6L322.9 147.2L323.9 156.4L325.0 160.6L326.0 177.2L327.1 179.0L328.1 170.7L329.2 170.8L330.2 171.3L331.3 170.7L332.3 169.6L333.4 169.8L334.4 168.5L335.5 170.0L336.5 180.7L337.6 182.9L338.6 182.1L339.7 178.6L340.7 178.2L341.8 176.9L342.8 185.7L343.9 185.9L344.9 186.5L346.0 187.4L347.0 188.5L348.1 189.2L349.1 190.4L350.2 191.9L351.2 193.4L352.3 193.9L353.3 195.0L354.4 199.4L355.4 199.7L356.5 199.2L357.5 199.6L358.6 199.9L359.6 200.0L360.7 200.2L361.7 199.6L362.8 199.1L363.8 199.6L364.9 199.8L365.9 199.9L367.0 197.6L368.0 197.2L369.1 196.1L370.1 195.8L371.2 198.2L372.2 198.9L373.3 199.0L374.3 196.5L375.4 196.3L376.4 181.2L377.5 181.5L378.5 181.0L379.6 179.7L380.6 179.7L381.7 181.7L382.7 181.6L383.8 182.3L384.8 182.3L385.9 181.6L386.9 181.5L388.0 176.9L389.0 177.7L390.1 176.7L391.1 191.0L392.2 186.2L393.2 187.4L394.3 188.1L395.3 188.0L396.4 188.0L397.4 188.3L398.5 186.7L399.5 187.0L400.6 187.1L401.6 182.9L402.7 187.3L403.7 187.7" fill="none" stroke="#3d9e2a" stroke-width="2" stroke-linejoin="round"/></svg></div></figure><details><summary>Numbers behind this chart</summary><div class="tw"><table><thead><tr><th scope="col">Points per 28 days</th><th scope="col">Average</th><th scope="col">Without leaders</th><th scope="col">Median</th></tr></thead><tbody><tr><th scope="row">Jan 1 to Sep 4</th><td>0.77</td><td>0.71</td><td>0.208</td></tr><tr><th scope="row">Sep 5 to Oct 12</th><td>3.26</td><td>1.27</td><td>0.025</td></tr><tr><th scope="row">Oct 13 to Dec 29</th><td>0.67</td><td>0.43</td><td>0.002</td></tr></tbody></table></div></details>
+<p>Someone working on Metroid Prime would say that everything had changed and someone on the median project would say that nothing had, and both would be describing their own project correctly. The average is the only one that describes nobody.</p>
+<p>It would be convenient if the winners were simply the projects that were already the most active, but they were not. How active a project was over the summer says almost nothing about how much it sped up, with a rank correlation of 0.03, and Echoes was only 1.6% done at the end of August. Nor was it all AI. Echoes credited Claude Code on 51 changes in late September, while the Galaxy team says that none of its decompilation was generated by AI.</p>
+<p>This is the same trouble that productivity studies run into. In <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR’s 2025 trial</a>, 16 experienced developers took 19% longer with AI, yet believed that it had made them 20% faster. A result like this cannot rule out a few teams moving four times faster, and those few teams cannot speak for everyone else. Any single number for what AI does to productivity needs the spread next to it.</p>
+<h2 class="sec">Passing the check is only the first rung</h2>
+<p>Code can match the original bytes or link into the full program, but it can also read like something a person would have written or run as a playable port. These are four different claims, and the score mostly rewards the first.</p>
+<aside class="call">
+<h2 class="sec">The fix that scored zero</h2>
+<p>In September a contributor to the Melee project submitted <a href="https://github.com/doldecomp/melee/pull/3435">a correction</a> made with help from GPT-6 Astra. A matrix had been stored as three rows, yet the code was writing four rows of output into it. The fix gave the matrix its fourth row and removed the padding that had been making up for the mistake.</p>
+<p>The compiled bytes did not change at all, thus it was worth zero. The wrong version and the right version look identical to the check, even though only one of them describes what the program actually does.</p>
+</aside>
+<p>Review is supposed to catch what the check cannot. After August 15 the share of AI-labeled changes to Melee merged within 14 days went from 80.3% to 98.4%, while formal approvals on the ones that added matching code fell from 51.1% to 20.0%.</p>
+<figure><div class="fig"><p class="figt">Changes to the Melee project</p><div class="key"><span><i class="ask"></i>AI label</span><span><i class="net"></i>No label</span></div><div class="pair"><svg class="dia" viewBox="0 0 210 212" role="img" aria-label="AI-labeled merges rise from 80% to 98%. Unlabeled rise from 91% to 93%."><text class="v" x="4" y="16">Merged within 14 days</text><path d="M50 170.0H160" stroke="#8b9398"/><path d="M50 105.0H160" stroke="#dfe3df"/><path d="M50 40.0H160" stroke="#dfe3df"/><path d="M50 51.1L160 48.8" stroke="#3d9e2a" stroke-width="2"/><circle cx="50" cy="51.1" r="5" fill="#3d9e2a" stroke="#fff" stroke-width="2"/><text class="v" x="42" y="55.4" text-anchor="end">91%</text><circle cx="160" cy="48.8" r="5" fill="#3d9e2a" stroke="#fff" stroke-width="2"/><text class="v" x="168" y="57.4" text-anchor="start">93%</text><path d="M50 65.7L160 42.0" stroke="#1b7fa8" stroke-width="2"/><circle cx="50" cy="65.7" r="5" fill="#1b7fa8" stroke="#fff" stroke-width="2"/><text class="v" x="42" y="70.4" text-anchor="end">80%</text><circle cx="160" cy="42.0" r="5" fill="#1b7fa8" stroke="#fff" stroke-width="2"/><text class="v" x="168" y="42.4" text-anchor="start">98%</text><text class="s" x="50" y="196" text-anchor="middle">Jun 1–Aug 14</text><text class="s" x="160" y="196" text-anchor="middle">Aug 15–Sep 7</text></svg><svg class="dia" viewBox="0 0 210 212" role="img" aria-label="AI-labeled approvals fall from 51% to 20%. Unlabeled rise from 14% to 21%."><text class="v" x="4" y="16">Formally approved</text><path d="M50 170.0H160" stroke="#8b9398"/><path d="M50 105.0H160" stroke="#dfe3df"/><path d="M50 40.0H160" stroke="#dfe3df"/><path d="M50 151.9L160 142.4" stroke="#3d9e2a" stroke-width="2"/><circle cx="50" cy="151.9" r="5" fill="#3d9e2a" stroke="#fff" stroke-width="2"/><text class="v" x="42" y="156.4" text-anchor="end">14%</text><circle cx="160" cy="142.4" r="5" fill="#3d9e2a" stroke="#fff" stroke-width="2"/><text class="v" x="168" y="140.2" text-anchor="start">21%</text><path d="M50 103.6L160 144.0" stroke="#1b7fa8" stroke-width="2"/><circle cx="50" cy="103.6" r="5" fill="#1b7fa8" stroke="#fff" stroke-width="2"/><text class="v" x="42" y="108.1" text-anchor="end">51%</text><circle cx="160" cy="144.0" r="5" fill="#1b7fa8" stroke="#fff" stroke-width="2"/><text class="v" x="168" y="155.2" text-anchor="start">20%</text><text class="s" x="50" y="196" text-anchor="middle">Jun 1–Aug 14</text><text class="s" x="160" y="196" text-anchor="middle">Aug 15–Sep 7</text></svg></div></div><figcaption>Approvals are counted only among merged changes that added matching code. The unlabeled group after August 15 has just 33 of these. Some unlabeled changes did use AI.</figcaption></figure>
+<p>This looks like review falling apart, but the changes without the label tell a different story. Those were only approved 14.0% of the time before August 15 and 21.2% after, so the AI-labeled changes had been getting extra scrutiny and then started being treated like any other change. Compiler workarounds did not become more common either, at 10 of the 87 changes that could be checked in full before and 11 of 87 after. The changes had also gotten smaller by then, but this leans toward trust that was earned rather than attention that ran out and the merge rate alone could never have told the two apart.</p>
+<p>Outside of games the gap is easier to see. METR had maintainers review AI patches that had already passed SWE-bench Verified, and <a href="https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/">roughly half would not have been merged</a>. In Melee, of the 414 changes with the AI label, 184 added matching code, 65 of those were formally approved, and only 5 made it through the strictest screen for workarounds. A metric that sits on the first rung stops measuring progress as soon as models can reach it.</p>
+<h2 class="sec">A plateau can come from the chart</h2>
+<p>On October 14 decomp.dev closed its leaderboard and stopped taking new projects. From that week through the end of December the pace of the 54 projects was 0.87 times what it had been before the surge, and anyone looking at that line alone would say that September had fizzled out.</p>
+<p>Yet over the same weeks the number of fully matched games went from 32 to 48. Of those 16 new games, 13 were never part of the 54. The slowdown was real for the older projects, as eight of them had already hit 100% and had nothing left to match, but the progress had moved to games that the chart was not following.</p>
+<p>The labels fail in a similar way. Out of three early September changes to Melee from the same account that used Astra, only one carried the AI label. METR ran into its own version of this when it <a href="https://metr.org/blog/2026-02-24-uplift-update/">tried to repeat its trial</a>, as 30% to 50% of developers said they were holding back tasks that they did not want to do without AI. The more useful the tools become, the harder it is to find anyone left to compare against.</p>
+<h2 class="sec">Real output is the cleanest signal left</h2>
+<p>Astra's analysis had its best result come from ignoring all of this. It searched the output of the 54 projects for a break in the pace without being given a single release date, and it landed on September 5, two days after GPT-6 Astra and four days after Fable 5.1. When the projects were resampled 2,000 times, 94.25% of the runs still put the break in September.</p>
+<p>The exact day should not be taken too seriously though. Metroid Prime had barely moved the week before, then gained 6.9 points on September 5 and 49 points in five days. Without it the break moves to September 21. That is still September, so the month holds up even when the day does not, but no version of this test can say which model did it or whether it was a model at all. However, 6-Astra was <a href="https://x.com/ValsAI/status/2095647412727738812">saturating SRE-Bench</a>, a benchmark for reverse engineering binaries, that same week. The test cannot prove it alone, but I believe the models taking a step up at exactly this kind of work is the most likely explanation.</p>
+<p>Even so, I would trust this over a leaderboard. A benchmark asks what a model can do on a task that someone picked, while this asks whether anything changed in work that people were already doing.</p>
+<h2 class="sec">When checking splits from understanding</h2>
+<p>Benchmarks fill up, averages hide who is gaining, merge rates stop saying much about quality, and then the public tracker itself closes. For 2027 the cleaner signals are the error that remains instead of accuracy, the spread of real output instead of its average, and breaks in real work instead of leaderboards.</p>
+<p>The usual conclusion from here is that human review becomes the bottleneck. It fits decomp.dev, which closed its leaderboard over forks, rushed ports, pressure to maximize a score, and the burden of moderating quality. Yet this past month in math already showed that it does not have to be.</p>
+<p>Nobody read the 17 million lines of Lean behind <a href="https://math.mit.edu/~drew/grh/">Alpöge and Claude’s proof of the Riemann Hypothesis</a> before it was certified. The same goes for OpenAI, which went from the rank part of Birch and Swinnerton-Dyer to <a href="https://math.mit.edu/~drew/full-bsd/">the full conjecture</a> in about a week. Then over Christmas someone anonymously posted <a href="https://github.com/constantterm/gln">18 million more lines</a> that claim Langlands reciprocity for GL(n) over number fields, along with the grand Riemann Hypothesis and several others. As of December 30 it had <a href="https://math.mit.edu/~drew/gln/">passed six of eight outside checks</a>, and the other two gave no verdict because the proof was too large for them.</p>
+<p>A <a href="symbolic-reasoner.html">small trusted checker</a> is doing the work here, much like the compiler is in decompilation. When the hardest work AI has produced can be verified without anyone understanding it, verifying and understanding are no longer the same thing.</p>
+<p>Do people even care that these are now solved or verified? A common sentiment is that a proof like this is useless unless we get human understanding out of it, and the Clay Institute is <a href="https://www.claymath.org/news/millennium-prize-problems-update-2/">still waiting</a> on exactly that for the Riemann Hypothesis. That premise though only holds in a world where human understanding is the ultimate arbiter of scientific breakthroughs, where someone had to understand an argument before anyone could know it was right. That world is ending.</p>
+<p>People are already <a href="https://arxiv.org/abs/2612.09198">writing up the Riemann proof</a> so that it can be read, but I do not believe human understanding will keep up with this trajectory. As systems start improving themselves and leave human reasoning behind, the gap will not stay at 18 million lines of Lean. When a model designs a new medicine, a new material, or a piece of critical infrastructure that passes every test we know how to run, few people will reject it just because no person can follow how it was derived. Human comprehension will stop being a gatekeeper and become a relic instead.</p>
+<p>That is what makes the Melee matrix fix hard to shake. The compiler accepted the matrix with three rows and the matrix with four because the bytes came out the same, and it had no way to know which one matched reality. Math was supposed to have it easy, since people can agree on what the statement of a theorem should say. Yet the Langlands repository needs 37,779 lines just to state its results, and the checks cannot tell us whether those lines say what we think they do. Most of the real world does not even have a statement to check against.</p>
+<p>Soon we will be measuring progress in artifacts that no person can read, built by systems that no person can follow, passing checks that only test what we thought to ask.</p>
+<p>Can we trust it?</p>
+<p class="see"><span class="lab">See also:</span><a href="symbolic-reasoner.html">Does AI Need a Separate Symbolic Reasoner?</a> · <a href="formalizing-intuition.html">Can Language Models Formalize Their Own Intuition?</a></p>
+      </article>
+      <footer class="foot"><span>© 2026 Alan Cortez</span><span>Last updated December 2026</span></footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>
