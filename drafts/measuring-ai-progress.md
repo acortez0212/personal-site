@@ -2,19 +2,19 @@
 
 Every time a new model comes out, two groups look at the same world and draw opposite conclusions. One points at a benchmark jump and says that coding has changed forever, while the other looks at their own codebase, sees nothing move, and calls it hype. The argument rarely goes anywhere because most software has no clean ground truth to settle it with.
 
-Matching decompilation is an exception. Volunteers take console games from the 1990s and 2000s and reconstruct source code that compiles back into the exact same bytes. Either it matches or it does not, and there is no LLM judge or rubric to argue over.
+Matching decompilation is an exception to this as volunteers take console games from the 1990s and 2000s and reconstruct source code that compiles back into the exact same bytes. There is only one ground source of truth, either it matches or it doesn't so there really is nothing subjective to argue over about 'code quality' or whatnot.
 
-In 2026 this small field went through an entire transition. Its main benchmark went from 71.9% to 99.9%, the average pace of its established projects jumped to 4.22 times what it was, and [decomp.dev](https://decomp.dev/), the site that tracks it all, retired its public leaderboard. To see how this played out I had GPT-6.3 Astra analyze 54 of these projects and 1,685 changes to one game, Super Smash Bros. Melee, and the main numbers were then checked again against the raw data. It is worth knowing that Astra is related to some of the models that it was studying. The results show that both groups can be right about the same year, since each of them is looking at a different layer of it.
+In 2026 this small field went through an entire transition. Its main benchmark went from 71.9% to 99.9%, the average pace of its established projects jumped to 4.22 times what it was, and [decomp.dev](https://decomp.dev/), the site that tracks it all, retired its public leaderboard. To see how this played out I had GPT-6.3 Astra analyze 54 of these projects and 1,685 changes to one game, Super Smash Bros. Melee.
 
 ## Small gains on paper can be large ones in practice
 
-On [Retrobench](https://retrobench.ai/), a benchmark of five decompilation tasks, Opus 5 matched 81.6% of bytes on average and Opus 5.5 matched 98.4%. Read as accuracy that is a gain of about 17 points. Read as what was left unmatched it went from 18.4% to 1.6%, so about 91% of the remaining error was gone.
+On [Retrobench](https://retrobench.ai/), a benchmark of five decompilation tasks, Opus 5 matched 81.6% of bytes on average and Opus 5.5 matched 98.4%. There are two ways to read this. You could first read this as accuracy and a good enough gain of 17 points on a benchmark. Read as what was left unmatched it went from 18.4% to 1.6%, so about 91% of the remaining error was gone.
 
 [CHART 1: what was left unmatched on Retrobench]
 
 This helps explain why adoption can feel so sudden. When a model leaves nearly a fifth of a hard problem broken, a person still has to go through all of it, and that can eat up whatever time was saved. At 1.6% they are mostly reviewing instead. An accuracy chart draws this as a gentle slope even though the work itself has changed. The timing here fits, as the first models to leave less than 6% unmatched came out in the first days of September and the output of real projects jumped that same month, yet timing alone does not prove that one caused the other.
 
-Then the benchmark ran out. By November both Gemini 4 Carbon and Fable 5.2 had reached 99.9%, yet even at the end of December more than two thirds of the 162 games that the study could follow were still unfinished. The same thing happened to SWE-bench Verified, which [OpenAI stopped reporting](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) in February after finding that models had been trained on the problems and that many of the tests were flawed. A benchmark is only useful in the middle of its range, and the faster progress gets the less time it spends there.
+Eventually, the benchmark ran out. By November both Gemini 4 Carbon and Fable 5.2 had reached 99.9%, yet even at the end of December more than two thirds of the 162 games that Astra could follow were still unfinished. The same thing happened to SWE-bench Verified, which [OpenAI stopped reporting](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) in February after finding that models had been trained on the problems and that many of the tests were flawed. A benchmark is only useful in the middle of its range, and the faster progress gets the less time it spends there.
 
 ## The gains land in a few places first
 
@@ -60,9 +60,9 @@ The labels fail in a similar way. Out of three early September changes to Melee 
 
 ## Real output is the cleanest signal left
 
-The study’s best result comes from ignoring all of this. It searched the output of the 54 projects for a break in the pace without being given a single release date, and it landed on September 5, two days after GPT-6 Astra and four days after Fable 5.1. When the projects were resampled 2,000 times, 94.25% of the runs still put the break in September.
+Astra's analysis had its best result come from ignoring all of this. It searched the output of the 54 projects for a break in the pace without being given a single release date, and it landed on September 5, two days after GPT-6 Astra and four days after Fable 5.1. When the projects were resampled 2,000 times, 94.25% of the runs still put the break in September.
 
-The exact day should not be taken too seriously though. Metroid Prime had barely moved the week before, then gained 6.9 points on September 5 and 49 points in five days. Without it the break moves to September 21. That is still September, so the month holds up even when the day does not, but no version of this test can say which model did it or whether it was a model at all.
+The exact day should not be taken too seriously though. Metroid Prime had barely moved the week before, then gained 6.9 points on September 5 and 49 points in five days. Without it the break moves to September 21. That is still September, so the month holds up even when the day does not, but no version of this test can say which model did it or whether it was a model at all. However given the general timeline for model capability (e.g. 6-Astra [saturating SRE-Bench](https://x.com/ValsAI/status/2095647412727738812)) and then further user adoption we can say that these models had a direct step change in their ability to assist game decomps.
 
 Even so, I would trust this over a leaderboard. A benchmark asks what a model can do on a task that someone picked, while this asks whether anything changed in work that people were already doing.
 
@@ -82,6 +82,6 @@ People are already [writing up the Riemann proof](https://arxiv.org/abs/2612.091
 
 That is what makes the Melee matrix fix hard to shake. The compiler accepted the matrix with three rows and the matrix with four because the bytes came out the same, and it had no way to know which one matched reality. Math was supposed to have it easy, since people can agree on what the statement of a theorem should say. Yet the Langlands repository needs 37,779 lines just to state its results, and the checks cannot tell us whether those lines say what we think they do. Most of the real world does not even have a statement to check against.
 
-Soon we will be measuring progress in artifacts that no person can read, built by systems that no person can follow, passing checks that only test what we thought to ask. That leaves only one question.
+Soon we will be measuring progress in artifacts that no person can read, built by systems that no person can follow, passing checks that only test what we thought to ask.
 
 Can we trust it?
